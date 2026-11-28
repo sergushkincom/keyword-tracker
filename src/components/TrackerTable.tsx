@@ -2,8 +2,10 @@ import { ArrowDown, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { KEYWORDS } from '../data/keywords.ts'
 import type { TrackerEvent } from '../data/events.ts'
-import { type DayColumn } from '../lib/dates.ts'
+import { recentValues, type DayColumn } from '../lib/dates.ts'
+import { rankChangeSummary } from '../lib/rankChange.ts'
 import { columnDayLabel, trackerTableLabel } from '../lib/rankLabel.ts'
+import { useGridKeyboard } from '../lib/useGridKeyboard.ts'
 import { CHECK_W, DATE_ORIGIN, DAY_W, LABEL_W, NAME_W, RANK_W, stickyClass, tableWidth } from '../lib/columns.ts'
 import { COLUMN_WASH, type Span } from '../lib/highlight.ts'
 import { cn, iconStroke } from '../lib/cn.ts'
@@ -45,12 +47,28 @@ export function TrackerTable({
   onEntered,
 }: TrackerTableProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const tableRef = useRef<HTMLTableElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(0)
   const [eventsOpen, setEventsOpen] = useState(true)
   const [keywordsOpen, setKeywordsOpen] = useState(true)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const headerSticky = { scrolled, header: true, tone: 'secondary' as const }
+  const caption = trackerTableLabel(displayAxis[displayAxis.length - 1]?.iso ?? '', displayAxis[0]?.iso ?? '')
+  const summary = rankChangeSummary(
+    KEYWORDS.map((keyword) => ({
+      name: keyword.name,
+      ranks: recentValues(keyword.ranks, displayAxis.length),
+    })),
+  )
+  const structureKey = [
+    displayAxis.map((day) => day.iso).join(','),
+    events.map((event) => event.id).join(','),
+    eventsOpen,
+    keywordsOpen,
+    [...expanded].join(','),
+  ].join('|')
+  const grid = useGridKeyboard(scrollerRef, tableRef, structureKey)
 
   useLayoutEffect(() => {
     const element = scrollerRef.current
@@ -102,13 +120,23 @@ export function TrackerTable({
       onScroll={(event) => setScrolled(event.currentTarget.scrollLeft > 0)}
     >
       <table
-        aria-label={trackerTableLabel(
-          displayAxis[displayAxis.length - 1]?.iso ?? '',
-          displayAxis[0]?.iso ?? '',
-        )}
+        ref={tableRef}
+        role="grid"
+        aria-labelledby="tracker-caption rank-changes"
         className="border-separate border-spacing-0 text-cell"
         style={{ width: tableWidth(displayAxis.length), minWidth: tableWidth(displayAxis.length) }}
+        onKeyDown={grid.onKeyDown}
+        onFocus={grid.onFocus}
+        onBlur={grid.onBlur}
       >
+        <caption className="sticky left-0 z-40 border-b border-border-primary bg-bg-secondary px-3 py-2 text-left text-cell font-normal text-fg-secondary">
+          <span id="tracker-caption" className="block text-fg-primary">
+            {caption}.
+          </span>
+          <span id="rank-changes" className="mt-0.5 block">
+            {summary}
+          </span>
+        </caption>
         <colgroup>
           <col style={{ width: CHECK_W }} />
           <col style={{ width: NAME_W }} />

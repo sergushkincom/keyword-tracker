@@ -22,7 +22,7 @@ const still = await browser.newContext({
 })
 const stillPage = await still.newPage()
 await stillPage.goto(base, { waitUntil: 'networkidle' })
-await stillPage.getByRole('table', { name: /Keyword ranks and events/ }).waitFor()
+await stillPage.getByRole('grid', { name: /Keyword ranks and events/ }).waitFor()
 await stillPage.waitForTimeout(300)
 await stillPage.screenshot({ path: new URL('hero.png', out).pathname })
 await still.close()
@@ -71,7 +71,7 @@ async function point(locator) {
 }
 
 await page.goto(base, { waitUntil: 'networkidle' })
-await page.getByRole('table', { name: /Keyword ranks and events/ }).waitFor()
+await page.getByRole('grid', { name: /Keyword ranks and events/ }).waitFor()
 await page.mouse.move(520, 460)
 await pause(900)
 
