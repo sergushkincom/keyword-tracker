@@ -16,6 +16,8 @@ One product, ten keywords, and two events, over 4–24 September 2026. The newes
 
 Rank is a single-hue ramp from light to dark, because rank is ordered. A missing rank is a hatch. `toRuns` in `src/lib/runs.ts` joins consecutive equal values into one cell, after `displayOrder` puts the newest day first, so a run is consecutive days on screen.
 
+The table is a grid. Tab moves into it, and the arrow keys move from cell to cell, including across a merged run. Home and End move along the row; with Ctrl they move to the first or last cell. The caption names the window and states the biggest gain and the biggest drop in that window, so the movement reads without the color ramp. A gain is a move to a lower rank number, from the first day in the window that has a rank to the last.
+
 The date field switches the window:
 
 | Choice | Days on screen |
@@ -24,7 +26,7 @@ The date field switches the window:
 | Last 2w | 11–24 September |
 | Last 3w | 4–24 September, the default |
 
-The day columns, merged runs, averages, and event bars follow that window. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The choice, a new event, and the theme last for this visit. Reloading restores the three-week window, the two seeded events, and the light theme.
+The day columns, merged runs, averages, event bars, and the caption's gain and drop follow that window. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The choice, a new event, and the theme last for this visit. Reloading restores the three-week window, the two seeded events, and the light theme.
 
 The README still and GIF are that screen. `docs/hero.png` is the default window. `docs/period.gif` is the date field switching it. Both sit at the top of the README and link to the live demo. `scripts/capture.mjs` records them from the running app with Playwright and ffmpeg. It is not an npm script and it is not in CI.
 
@@ -48,7 +50,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, and the rank roll). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build.
+`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, and the rank-change summary). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build.
 
 ## Status
 
@@ -58,6 +60,7 @@ Shipped and live at [https://denys-keyword-tracker.vercel.app](https://denys-key
 - Light and dark for this visit.
 - The date field switches the window.
 - Rank numbers roll when that window changes.
+- Arrow keys move through the rank grid. The caption names the window and states the biggest gain and drop.
 - The selection count rolls, and the bar slides away when the selection is cleared.
 - README still and GIF of that table.
 - Unit tests and a CI gate for typecheck, lint, test, and the production build.

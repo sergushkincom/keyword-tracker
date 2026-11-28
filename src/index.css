@@ -224,6 +224,23 @@ body {
   outline-offset: 2px;
 }
 
+.tracker-table th:focus-visible,
+.tracker-table td:focus-visible {
+  outline: 2px solid var(--focus-ring-primary);
+  outline-offset: -2px;
+}
+
+.tracker-table {
+  container-type: inline-size;
+}
+
+.tracker-table caption {
+  caption-side: top;
+  box-sizing: border-box;
+  width: 100cqi;
+  max-width: 100cqi;
+}
+
 .hatch {
   background-image: repeating-linear-gradient(
     -45deg,
