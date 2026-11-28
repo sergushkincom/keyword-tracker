@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEven
 import { KEYWORDS } from '../data/keywords.ts'
 import type { TrackerEvent } from '../data/events.ts'
 import { recentValues, type DayColumn } from '../lib/dates.ts'
-import { rankChangeSummary } from '../lib/rankChange.ts'
+import { rankChangeSummary, rankExtremes } from '../lib/rankChange.ts'
+import { useMoveFlash, type MoveFlash } from '../lib/useMoveFlash.ts'
 import { columnDayLabel, trackerTableLabel } from '../lib/rankLabel.ts'
 import { useGridKeyboard } from '../lib/useGridKeyboard.ts'
 import { CHECK_W, DATE_ORIGIN, DAY_W, LABEL_W, NAME_W, RANK_W, stickyClass, tableWidth } from '../lib/columns.ts'
@@ -24,6 +25,21 @@ type TrackerTableProps = {
   onToggleSelected: (id: string) => void
   enteredId: string | null
   onEntered: () => void
+}
+
+function rowFlash(
+  name: string,
+  extremes: { gains: { name: string }[]; drops: { name: string }[] },
+  phase: MoveFlash,
+): 'gain' | 'drop' | 'gain-out' | 'drop-out' | undefined {
+  if (!phase) return undefined
+  const kind = extremes.gains.some((move) => move.name === name)
+    ? 'gain'
+    : extremes.drops.some((move) => move.name === name)
+      ? 'drop'
+      : null
+  if (!kind) return undefined
+  return phase === 'out' ? `${kind}-out` : kind
 }
 
 function legendBackground(span: Span | null): CSSProperties | undefined {
@@ -55,12 +71,13 @@ export function TrackerTable({
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const headerSticky = { scrolled, header: true, tone: 'secondary' as const }
   const caption = trackerTableLabel(displayAxis[displayAxis.length - 1]?.iso ?? '', displayAxis[0]?.iso ?? '')
-  const summary = rankChangeSummary(
-    KEYWORDS.map((keyword) => ({
-      name: keyword.name,
-      ranks: recentValues(keyword.ranks, displayAxis.length),
-    })),
-  )
+  const windowRows = KEYWORDS.map((keyword) => ({
+    name: keyword.name,
+    ranks: recentValues(keyword.ranks, displayAxis.length),
+  }))
+  const summary = rankChangeSummary(windowRows)
+  const extremes = rankExtremes(windowRows)
+  const flashPhase = useMoveFlash(displayAxis.length)
   const structureKey = [
     displayAxis.map((day) => day.iso).join(','),
     events.map((event) => event.id).join(','),
@@ -216,9 +233,13 @@ export function TrackerTable({
               ))
             : null}
           <tr>
-            <td colSpan={4 + displayAxis.length} className="border-b border-border-primary bg-bg-primary p-1" style={legendBackground(span)}>
+            <td
+              colSpan={4 + displayAxis.length}
+              className="relative z-[15] border-b border-border-primary bg-bg-primary p-1"
+              style={legendBackground(span)}
+            >
               <div className="sticky left-0 flex justify-end" style={{ width: viewportWidth || undefined }}>
-                <Legend />
+                <Legend days={displayAxis.length} />
               </div>
             </td>
           </tr>
@@ -240,6 +261,7 @@ export function TrackerTable({
                   expanded={expanded.has(keyword.id)}
                   scrolled={scrolled}
                   span={span}
+                  flash={rowFlash(keyword.name, extremes, flashPhase)}
                   onToggleSelected={onToggleSelected}
                   onToggleExpanded={toggleExpanded}
                 />

@@ -332,7 +332,30 @@ body {
   mask-image: linear-gradient(to bottom, transparent, #000 4px, #000 calc(100% - 4px), transparent);
 }
 
+/* Wash on the keyword rows the caption names, after the date window changes. */
+.tracker-table tr[data-rank-flash='gain'] > :is(th, td) {
+  background-color: var(--bg-success-secondary);
+}
+
+.tracker-table tr[data-rank-flash='drop'] > :is(th, td) {
+  background-color: var(--bg-error-secondary);
+}
+
+.tracker-table tr[data-rank-flash='gain-out'] > :is(th, td),
+.tracker-table tr[data-rank-flash='drop-out'] > :is(th, td) {
+  background-color: transparent;
+  transition: background-color 1s linear;
+}
+
+.tracker-table tr[data-rank-flash$='-out'] > :is(th, td).bg-bg-primary {
+  background-color: var(--bg-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tracker-table tr[data-rank-flash] > :is(th, td) {
+    transition: none;
+  }
+
   .roll-strip {
     transition: none;
   }

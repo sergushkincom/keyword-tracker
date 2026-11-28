@@ -8,6 +8,7 @@ import {
   periodById,
   periodLabel,
   recentValues,
+  timeframeLabel,
 } from './dates.ts'
 
 describe('axisForDays', () => {
@@ -36,6 +37,14 @@ describe('periodLabel', () => {
   it('names the short windows from the same end date', () => {
     assert.equal(periodLabel(periodById('14d')), 'Last 2w · Sep 11 – Sep 24')
     assert.equal(periodLabel(periodById('7d')), 'Last 7d · Sep 18 – Sep 24')
+  })
+})
+
+describe('timeframeLabel', () => {
+  it('follows the three date windows', () => {
+    assert.equal(timeframeLabel(periodById('7d').days), '1 week')
+    assert.equal(timeframeLabel(periodById('14d').days), '2 weeks')
+    assert.equal(timeframeLabel(periodById('21d').days), '3 weeks')
   })
 })
 
