@@ -29,6 +29,8 @@ type SeriesCellsProps = {
   collapseRight?: number
   animate?: boolean
   rollFrom?: (run: Run) => number | null
+  /** Columns outside the open window. They stay in the table so the width can ease shut. */
+  skip?: boolean
 }
 
 export function SeriesCells({
@@ -41,6 +43,7 @@ export function SeriesCells({
   collapseRight,
   animate,
   rollFrom,
+  skip,
 }: SeriesCellsProps) {
   return (
     <>
@@ -66,24 +69,29 @@ export function SeriesCells({
             key={run.startIndex}
             colSpan={run.length}
             data-rank={run.value ?? ''}
+            data-grid-skip={skip ? 'true' : undefined}
+            aria-hidden={skip ? true : undefined}
+            inert={skip ? true : undefined}
             className={cn(
-              'relative h-9 border-b border-border-primary p-1',
+              'relative h-9 overflow-hidden border-b border-border-primary p-0',
               collapse === 'left' && 'collapse-left',
               collapse === 'right' && 'collapse-right',
             )}
           >
-            <span className="sr-only">{label}</span>
-            <div aria-hidden="true" className={cn('absolute inset-1 rounded-chip', fill, animate && 'rise-in')} />
-            <Wash startIndex={run.startIndex} length={run.length} span={span} />
-            <div
-              aria-hidden="true"
-              className={cn(
-                'relative z-[2] flex h-full items-center justify-center tabular-nums',
-                run.value !== null && (colorize ? rankText(run.value) : 'text-fg-primary'),
-                animate && 'rise-in',
-              )}
-            >
-              {body === '' ? null : <RollingNumber value={body} from={from} suffix={suffix} />}
+            <div className="day-fill">
+              <span className="sr-only">{label}</span>
+              <div aria-hidden="true" className={cn('absolute inset-1 rounded-chip', fill, animate && 'rise-in')} />
+              <Wash startIndex={run.startIndex} length={run.length} span={span} />
+              <div
+                aria-hidden="true"
+                className={cn(
+                  'relative z-[2] flex h-full items-center justify-center tabular-nums',
+                  run.value !== null && (colorize ? rankText(run.value) : 'text-fg-primary'),
+                  animate && 'rise-in',
+                )}
+              >
+                {body === '' ? null : <RollingNumber value={body} from={from} suffix={suffix} />}
+              </div>
             </div>
           </td>
         )

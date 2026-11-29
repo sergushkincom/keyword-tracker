@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   AXIS,
+  DISPLAY_AXIS,
   axisForDays,
   barSegments,
   displayAxisFor,
+  olderValues,
   periodById,
+  periodFromSearch,
   periodLabel,
   recentValues,
   timeframeLabel,
@@ -29,6 +32,33 @@ describe('axisForDays', () => {
   })
 })
 
+describe('display axis prefix', () => {
+  it('keeps a shorter window as the left side of the full axis', () => {
+    assert.deepEqual(displayAxisFor(axisForDays(7)), DISPLAY_AXIS.slice(0, 7))
+    assert.deepEqual(displayAxisFor(axisForDays(14)), DISPLAY_AXIS.slice(0, 14))
+    assert.deepEqual(displayAxisFor(axisForDays(21)), DISPLAY_AXIS)
+  })
+})
+
+describe('periodFromSearch', () => {
+  it('reads the three window ids', () => {
+    assert.equal(periodFromSearch('?period=7d'), '7d')
+    assert.equal(periodFromSearch('?period=14d'), '14d')
+    assert.equal(periodFromSearch('period=21d'), '21d')
+    assert.equal(periodFromSearch('?foo=1&period=14d'), '14d')
+  })
+
+  it('falls back to three weeks when the value is missing or invalid', () => {
+    assert.equal(periodFromSearch(''), '21d')
+    assert.equal(periodFromSearch('?q=shampoo'), '21d')
+    assert.equal(periodFromSearch('?period='), '21d')
+    assert.equal(periodFromSearch('?period=7'), '21d')
+    assert.equal(periodFromSearch('?period=7D'), '21d')
+    assert.equal(periodFromSearch('?period=3w'), '21d')
+    assert.equal(periodFromSearch('?period=nope'), '21d')
+  })
+})
+
 describe('periodLabel', () => {
   it('names the default window the way the date field does', () => {
     assert.equal(periodLabel(periodById('21d')), 'Last 3w · Sep 4 – Sep 24')
@@ -45,6 +75,16 @@ describe('timeframeLabel', () => {
     assert.equal(timeframeLabel(periodById('7d').days), '1 week')
     assert.equal(timeframeLabel(periodById('14d').days), '2 weeks')
     assert.equal(timeframeLabel(periodById('21d').days), '3 weeks')
+  })
+})
+
+describe('olderValues', () => {
+  it('keeps the days that sit to the right of a shorter window', () => {
+    assert.deepEqual(olderValues([1, 2, 3, 4, 5], 3), [1, 2])
+  })
+
+  it('is empty when the window covers the series', () => {
+    assert.deepEqual(olderValues([1, 2], 7), [])
   })
 })
 

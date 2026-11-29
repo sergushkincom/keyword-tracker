@@ -43,6 +43,13 @@ export function periodById(id: PeriodId): Period {
   return PERIODS.find((period) => period.id === id) ?? PERIODS[2]
 }
 
+/** `?period=7d|14d|21d`. Anything else, including a missing value, is the default. */
+export function periodFromSearch(search: string): PeriodId {
+  const id = new URLSearchParams(search).get('period')
+  const match = PERIODS.find((period) => period.id === id)
+  return match?.id ?? '21d'
+}
+
 /** Newest `days` of the full axis, still chronological. */
 export function axisForDays(days: number): DayColumn[] {
   const count = Math.min(AXIS.length, Math.max(1, days))
@@ -57,6 +64,13 @@ export function displayAxisFor(axis: readonly DayColumn[]): DayColumn[] {
 export function recentValues<T>(values: readonly T[], days: number): T[] {
   if (days >= values.length) return [...values]
   return values.slice(values.length - days)
+}
+
+/** The days older than the open window, still chronological. */
+export function olderValues<T>(values: readonly T[], days: number): T[] {
+  const hidden = values.length - days
+  if (hidden <= 0) return []
+  return values.slice(0, hidden)
 }
 
 export function periodLabel(period: Period): string {

@@ -4,7 +4,7 @@ Keyword Tracker is a clickable front-end prototype of a keyword rank tracker, li
 
 **One-line promise:** the table is the chart. Days that share a rank join into one cell, so a flat run reads as a wide block and a jumpy run reads as a row of narrow cells.
 
-Prototype only. The ranks, events, and product are mocked in TypeScript. There is no backend, and nothing is stored.
+Prototype only. The ranks, events, and product are mocked in TypeScript. There is no backend. The period is the only choice kept, and it lives in the address.
 
 ## Who it is for
 
@@ -26,7 +26,7 @@ The date field switches the window:
 | Last 2w | 11–24 September |
 | Last 3w | 4–24 September, the default |
 
-The day columns, merged runs, averages, event bars, the legend timeframe, and the caption's gain and drop follow that window. Changing the window briefly highlights the keyword rows the caption names as the biggest gain and the biggest drop. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The choice, a new event, and the theme last for this visit. Reloading restores the three-week window, the two seeded events, and the light theme.
+The day columns, merged runs, averages, event bars, the legend timeframe, and the caption's gain and drop follow that window. Changing the window briefly highlights the keyword rows the caption names as the biggest gain and the biggest drop. The day columns ease open and closed. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps the roll and switches the columns instantly. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The period is kept in the address (`?period=7d`, `14d`, or `21d`) and read on load. A missing or invalid value opens the three-week window. A new event and the theme last for this visit. Reloading restores the two seeded events and the light theme, and keeps the period from the address.
 
 The README still and GIF are that screen. `docs/hero.png` is the default window. `docs/period.gif` is the date field switching it. Both sit at the top of the README and link to the live demo. `scripts/capture.mjs` records them from the running app with Playwright and ffmpeg. It is not an npm script and it is not in CI.
 
@@ -58,7 +58,7 @@ Shipped and live at [https://denys-keyword-tracker.vercel.app](https://denys-key
 
 - The merged-cell rank table, event bars, and the new-event drawer.
 - Light and dark for this visit.
-- The date field switches the window.
+- The date field switches the window. The day columns ease in and out, and the choice stays in the address (`?period=7d`, `14d`, or `21d`). An invalid value falls back to three weeks.
 - Rank numbers roll when that window changes.
 - Arrow keys move through the rank grid. The caption names the window and states the biggest gain and drop.
 - The selection count rolls, and the bar slides away when the selection is cleared.
