@@ -77,6 +77,10 @@ export function readGrid(table: HTMLTableElement): { slots: GridSlot[]; cells: H
     let col = 0
     Array.from(row.cells).forEach((cell) => {
       const span = cell.colSpan > 0 ? cell.colSpan : 1
+      if (cell.dataset.gridSkip === 'true') {
+        col += span
+        return
+      }
       slots.push({ row: rowIndex, col, span })
       cells.push(cell)
       col += span

@@ -1,7 +1,7 @@
 import { Check, ChevronRight, Pin } from 'lucide-react'
 import { averageRank, type Keyword } from '../data/keywords.ts'
-import { displayIndex, recentValues, type DayColumn } from '../lib/dates.ts'
-import { stickyClass } from '../lib/columns.ts'
+import { DISPLAY_AXIS, displayIndex, olderValues, recentValues, type DayColumn } from '../lib/dates.ts'
+import { LABEL_W, stickyClass } from '../lib/columns.ts'
 import type { Span } from '../lib/highlight.ts'
 import { displayOrder, toRuns } from '../lib/runs.ts'
 import { useRollFrom } from '../lib/useRollFrom.ts'
@@ -38,15 +38,28 @@ function ValueSeries({
   span: Span | null
 }) {
   const rollFrom = useRollFrom(values, displayAxis.map((day) => day.iso))
+  const hiddenAxis = DISPLAY_AXIS.slice(displayAxis.length)
   return (
-    <SeriesCells
-      runs={toRuns(displayOrder(recentValues(values, displayAxis.length)))}
-      span={span}
-      displayAxis={displayAxis}
-      colorize={false}
-      suffix={suffix}
-      rollFrom={rollFrom}
-    />
+    <>
+      <SeriesCells
+        runs={toRuns(displayOrder(recentValues(values, displayAxis.length)))}
+        span={span}
+        displayAxis={displayAxis}
+        colorize={false}
+        suffix={suffix}
+        rollFrom={rollFrom}
+      />
+      {hiddenAxis.length > 0 ? (
+        <SeriesCells
+          runs={toRuns(displayOrder(olderValues(values, displayAxis.length)))}
+          span={null}
+          displayAxis={hiddenAxis}
+          colorize={false}
+          suffix={suffix}
+          skip
+        />
+      ) : null}
+    </>
   )
 }
 
@@ -72,6 +85,7 @@ export function KeywordRow({
   const extra = keyword.labels.length - shown.length
   const isos = displayAxis.map((day) => day.iso)
   const rollFrom = useRollFrom(keyword.ranks, isos)
+  const hiddenAxis = DISPLAY_AXIS.slice(days)
   const average = averageRank(ranks)
 
   return (
@@ -115,8 +129,8 @@ export function KeywordRow({
             <span id={`${keyword.id}-name`} className="truncate">{keyword.name}</span>
           </div>
         </th>
-        <td className={cn(stickyClass(2, sticky), 'h-9 border-b border-border-primary px-2')}>
-          <div className="flex items-center gap-1">
+        <td className={cn(stickyClass(2, sticky), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
+          <div className="flex items-center gap-1 overflow-hidden" style={{ width: LABEL_W - 16 }}>
             {shown.map((label) => (
               <Chip key={label}>{label}</Chip>
             ))}
@@ -136,6 +150,15 @@ export function KeywordRow({
           collapseLeft={keyword.id === 'shampoo' && collapseLeft >= 0 ? collapseLeft : undefined}
           collapseRight={keyword.id === 'shampoo' && collapseRight >= 0 ? collapseRight : undefined}
         />
+        {hiddenAxis.length > 0 ? (
+          <SeriesCells
+            runs={toRuns(displayOrder(olderValues(keyword.ranks, days)))}
+            span={null}
+            displayAxis={hiddenAxis}
+            colorize
+            skip
+          />
+        ) : null}
       </tr>
       {expanded
         ? keyword.children?.map((child) =>
@@ -165,8 +188,10 @@ export function KeywordRow({
                     <span id={`${child.id}-name`} className="truncate">{child.name}</span>
                   </div>
                 </th>
-                <td className={cn(stickyClass(2, sticky), 'h-9 border-b border-border-primary px-2')}>
-                  <Chip>{child.chip}</Chip>
+                <td className={cn(stickyClass(2, sticky), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
+                  <div className="overflow-hidden" style={{ width: LABEL_W - 16 }}>
+                    <Chip>{child.chip}</Chip>
+                  </div>
                 </td>
                 <td className={cn(stickyClass(3, sticky), 'h-9 border-b border-border-primary')} />
                 <ValueSeries values={child.values} suffix={child.suffix} displayAxis={displayAxis} span={span} />

@@ -10,7 +10,7 @@ import { TopBar } from './components/TopBar.tsx'
 import { TrackerTable } from './components/TrackerTable.tsx'
 import { KEYWORDS } from './data/keywords.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
-import { axisForDays, displayAxisFor, periodById, type PeriodId } from './lib/dates.ts'
+import { axisForDays, displayAxisFor, periodById, periodFromSearch, type PeriodId } from './lib/dates.ts'
 import type { Span } from './lib/highlight.ts'
 
 type ThemeName = 'light' | 'dark'
@@ -23,7 +23,7 @@ export default function App() {
   const [span, setSpan] = useState<Span | null>(null)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [enteredId, setEnteredId] = useState<string | null>(null)
-  const [periodId, setPeriodId] = useState<PeriodId>('21d')
+  const [periodId, setPeriodId] = useState<PeriodId>(() => periodFromSearch(window.location.search))
   const displayAxis = displayAxisFor(axisForDays(periodById(periodId).days))
   const drawerOpenRef = useRef(false)
   drawerOpenRef.current = drawerOpen
@@ -32,6 +32,25 @@ export default function App() {
     if (theme === 'dark') document.documentElement.dataset.theme = 'dark'
     else delete document.documentElement.dataset.theme
   }, [theme])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const raw = params.get('period')
+    if (raw === null || raw === periodFromSearch(window.location.search)) return
+    params.delete('period')
+    const query = params.toString()
+    const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+    window.history.replaceState(window.history.state, '', next)
+  }, [])
+
+  useEffect(() => {
+    const sync = () => {
+      setPeriodId(periodFromSearch(window.location.search))
+      setSpan(null)
+    }
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -97,6 +116,9 @@ export default function App() {
               onPeriodChange={(id) => {
                 setPeriodId(id)
                 setSpan(null)
+                const url = new URL(window.location.href)
+                url.searchParams.set('period', id)
+                window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
               }}
             />
             <ProductCard />

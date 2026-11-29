@@ -2,12 +2,12 @@ import { ArrowDown, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { KEYWORDS } from '../data/keywords.ts'
 import type { TrackerEvent } from '../data/events.ts'
-import { recentValues, type DayColumn } from '../lib/dates.ts'
+import { DISPLAY_AXIS, recentValues, type DayColumn } from '../lib/dates.ts'
 import { rankChangeSummary, rankExtremes } from '../lib/rankChange.ts'
 import { useMoveFlash, type MoveFlash } from '../lib/useMoveFlash.ts'
 import { columnDayLabel, trackerTableLabel } from '../lib/rankLabel.ts'
 import { useGridKeyboard } from '../lib/useGridKeyboard.ts'
-import { CHECK_W, DATE_ORIGIN, DAY_W, LABEL_W, NAME_W, RANK_W, stickyClass, tableWidth } from '../lib/columns.ts'
+import { CHECK_W, DATE_ORIGIN, DAY_W, LABEL_W, NAME_W, RANK_W, stickyClass } from '../lib/columns.ts'
 import { COLUMN_WASH, type Span } from '../lib/highlight.ts'
 import { cn, iconStroke } from '../lib/cn.ts'
 import { EventRow } from './EventRow.tsx'
@@ -140,8 +140,7 @@ export function TrackerTable({
         ref={tableRef}
         role="grid"
         aria-labelledby="tracker-caption rank-changes"
-        className="border-separate border-spacing-0 text-cell"
-        style={{ width: tableWidth(displayAxis.length), minWidth: tableWidth(displayAxis.length) }}
+        className="w-max border-separate border-spacing-0 text-cell"
         onKeyDown={grid.onKeyDown}
         onFocus={grid.onFocus}
         onBlur={grid.onBlur}
@@ -159,9 +158,6 @@ export function TrackerTable({
           <col style={{ width: NAME_W }} />
           <col style={{ width: LABEL_W }} />
           <col style={{ width: RANK_W }} />
-          {displayAxis.map((day) => (
-            <col key={day.iso} style={{ width: DAY_W }} />
-          ))}
         </colgroup>
         <thead>
           <tr>
@@ -181,26 +177,34 @@ export function TrackerTable({
                 <ArrowDown size={16} strokeWidth={iconStroke} className="text-fg-tertiary" />
               </span>
             </th>
-            {displayAxis.map((day, index) => {
-              const selectedColumn = span !== null && index >= span.start && index <= span.end
+            {DISPLAY_AXIS.map((day, index) => {
+              const open = index < displayAxis.length
+              const selectedColumn = open && span !== null && index >= span.start && index <= span.end
               return (
                 <th
                   key={day.iso}
                   scope="col"
-                  data-date={day.iso}
+                  data-date={open ? day.iso : undefined}
+                  data-grid-skip={open ? undefined : 'true'}
+                  aria-hidden={open ? undefined : true}
+                  inert={open ? undefined : true}
                   className={cn(
-                    'sticky top-0 z-20 border-b border-border-primary bg-bg-secondary py-1 text-center font-normal',
-                    drawerOpen && 'cursor-crosshair',
+                    'sticky top-0 z-20 overflow-hidden border-b border-border-primary bg-bg-secondary p-0 text-center font-normal',
+                    open && drawerOpen && 'cursor-crosshair',
                     day.isToday && 'text-fg-brand-primary',
                     day.isWeekend && !day.isToday && 'text-fg-quaternary',
                     !day.isToday && !day.isWeekend && 'text-fg-secondary',
                   )}
                   style={selectedColumn ? { background: 'var(--bg-brand-tertiary)' } : undefined}
-                  onPointerDown={(event) => onHeaderPointerDown(event, index)}
+                  onPointerDown={open ? (event) => onHeaderPointerDown(event, index) : undefined}
                 >
-                  <span className="sr-only">{columnDayLabel(day.weekday, day.iso, day.isToday)}</span>
-                  <span aria-hidden="true" className="block leading-4">{day.weekday}</span>
-                  <span aria-hidden="true" className="block leading-4 tabular-nums">{day.day}</span>
+                  <div className="day-slot" style={{ width: open ? DAY_W : 0 }}>
+                    <div className="py-1">
+                      <span className="sr-only">{columnDayLabel(day.weekday, day.iso, day.isToday)}</span>
+                      <span aria-hidden="true" className="block leading-4">{day.weekday}</span>
+                      <span aria-hidden="true" className="block leading-4 tabular-nums">{day.day}</span>
+                    </div>
+                  </div>
                 </th>
               )
             })}
@@ -238,10 +242,21 @@ export function TrackerTable({
               className="relative z-[15] border-b border-border-primary bg-bg-primary p-1"
               style={legendBackground(span)}
             >
-              <div className="sticky left-0 flex justify-end" style={{ width: viewportWidth || undefined }}>
-                <Legend days={displayAxis.length} />
+              <div className="day-fill">
+                <div className="sticky left-0 flex justify-end" style={{ width: viewportWidth || undefined }}>
+                  <Legend days={displayAxis.length} />
+                </div>
               </div>
             </td>
+            {DISPLAY_AXIS.length > displayAxis.length ? (
+              <td
+                colSpan={DISPLAY_AXIS.length - displayAxis.length}
+                data-grid-skip="true"
+                aria-hidden
+                inert
+                className="border-b border-border-primary p-0"
+              />
+            ) : null}
           </tr>
           <GroupHeader
             label={`Keywords (${KEYWORDS.length})`}
@@ -300,11 +315,20 @@ function GroupHeader({
       </th>
       <td className={cn(stickyClass(2, sticky), 'h-9 border-b border-border-primary')} />
       <td className={cn(stickyClass(3, sticky), 'h-9 border-b border-border-primary')} />
-      {displayAxis.map((day, index) => (
-        <td key={day.iso} className="relative h-9 border-b border-border-primary bg-bg-secondary">
-          <Wash startIndex={index} length={1} span={span} />
-        </td>
-      ))}
+      {DISPLAY_AXIS.map((day, index) => {
+        const open = index < displayAxis.length
+        return (
+          <td
+            key={day.iso}
+            data-grid-skip={open ? undefined : 'true'}
+            aria-hidden={open ? undefined : true}
+            inert={open ? undefined : true}
+            className="relative h-9 overflow-hidden border-b border-border-primary bg-bg-secondary p-0"
+          >
+            {open ? <Wash startIndex={index} length={1} span={span} /> : null}
+          </td>
+        )
+      })}
     </tr>
   )
 }

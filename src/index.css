@@ -327,6 +327,21 @@ body {
   transform: translateY(6px);
 }
 
+/* Day-column width. The header slot is the only thing that sets it, so closing a column clips instead of popping. */
+.day-slot {
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 400ms cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Keeps rank text and event labels from holding a column open while that slot moves. */
+.day-fill {
+  width: 0;
+  min-width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
 /* Soft slot while a digit is traveling. The resting digit is unmasked. */
 .roll-veil {
   mask-image: linear-gradient(to bottom, transparent, #000 4px, #000 calc(100% - 4px), transparent);
@@ -357,6 +372,10 @@ body {
   }
 
   .roll-strip {
+    transition: none;
+  }
+
+  .day-slot {
     transition: none;
   }
 

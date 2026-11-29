@@ -81,7 +81,7 @@ this visit.
 
 | Control | What it does |
 | ------- | ------------ |
-| Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns, merged runs, averages, event bars, and the legend timeframe follow that window. The rows for the biggest gain and the biggest drop highlight for a moment. |
+| Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns ease in and out. Merged runs, averages, event bars, and the legend timeframe follow that window. The rows for the biggest gain and the biggest drop highlight for a moment. |
 | Keyword checkbox | Selects that row. A bar then shows the count, Select all, and Deselect all. |
 | Global events / Keywords | Collapses that group. Both start open. |
 | `skin care` | The only keyword with sub-rows. Expanding it shows PPC Sales, Brand Analytics, SQP Market share (with a % suffix), and an Amazon's Choice bar from 10–17 September. |
@@ -90,9 +90,11 @@ this visit.
 | Create | Needs a name and a range. An empty label uses the name. Colors are purple, azure, amber, teal, and rose. The new event is added at the top of the list. |
 | Escape | Closes the drawer and clears the highlighted days. |
 
-A new event, the time window, and the theme live in memory for this visit.
-Reloading brings back the two seeded events, the three-week window, and the
-light theme. Nothing is stored, and there is no server.
+A new event and the theme live in memory for this visit. The period lives in
+the address (`?period=7d`, `14d`, or `21d`). Reloading brings back the two
+seeded events and the light theme, and opens the period from the address, or
+the three-week window when that value is missing or invalid. Nothing else is
+stored, and there is no server.
 
 ## On screen only
 
