@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { timeframeLabel } from '../lib/dates.ts'
 import { RAMP } from '../lib/rankColor.ts'
 import { cn } from '../lib/cn.ts'
 
 const STEPS = [1, 2, 3, 4, 5, 6] as const
 const TICKS = ['1', '5', '15', '40', '70', '100+']
 
-export function Legend() {
+export function Legend({ days }: { days: number }) {
   const [open, setOpen] = useState(false)
   const prefix = RAMP === 'trafficLight' ? 'rank-tl' : 'rank-seq'
 
@@ -28,7 +29,7 @@ export function Legend() {
           <p className="mt-2 text-cell text-fg-secondary">
             Sed posuere consectetur est at lobortis. Aenean lacinia bibendum nulla sed consectetur cras mattis consectetur purus.
           </p>
-          <p className="mt-2 text-cell text-fg-tertiary">Timeframe: 1 week</p>
+          <p className="mt-2 text-cell text-fg-tertiary">Timeframe: {timeframeLabel(days)}</p>
           <div className="mt-3 flex h-2 overflow-hidden rounded-chip">
             {STEPS.map((step) => (
               <div key={step} className={cn('h-full flex-1', `${prefix}-${step}`)} />

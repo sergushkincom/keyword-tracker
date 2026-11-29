@@ -26,7 +26,7 @@ The date field switches the window:
 | Last 2w | 11–24 September |
 | Last 3w | 4–24 September, the default |
 
-The day columns, merged runs, averages, event bars, and the caption's gain and drop follow that window. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The choice, a new event, and the theme last for this visit. Reloading restores the three-week window, the two seeded events, and the light theme.
+The day columns, merged runs, averages, event bars, the legend timeframe, and the caption's gain and drop follow that window. Changing the window briefly highlights the keyword rows the caption names as the biggest gain and the biggest drop. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The choice, a new event, and the theme last for this visit. Reloading restores the three-week window, the two seeded events, and the light theme.
 
 The README still and GIF are that screen. `docs/hero.png` is the default window. `docs/period.gif` is the date field switching it. Both sit at the top of the README and link to the live demo. `scripts/capture.mjs` records them from the running app with Playwright and ffmpeg. It is not an npm script and it is not in CI.
 
@@ -69,8 +69,6 @@ Shipped and live at [https://denys-keyword-tracker.vercel.app](https://denys-key
 ## Known gaps
 
 These controls are visible and do not change the keywords, the ranks, or the events: search, the product and location fields, position type, the D and W marks, export, fullscreen, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect.
-
-The legend popup's timeframe line still reads "Timeframe: 1 week". It does not follow the date field.
 
 ## Rules
 

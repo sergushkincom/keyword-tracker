@@ -32,19 +32,31 @@ function sideSentence(label: string, winners: readonly RankMove[], places: numbe
   return `${label}: ${names} (${places} ${placeWord(places)} ${direction}).`
 }
 
-export function rankChangeSummary(rows: readonly { name: string; ranks: readonly (number | null)[] }[]): string {
+export type RankExtremes = {
+  gains: RankMove[]
+  drops: RankMove[]
+}
+
+/** The moves the summary names: every keyword tied for the biggest gain or drop. */
+export function rankExtremes(rows: readonly { name: string; ranks: readonly (number | null)[] }[]): RankExtremes {
   const moves = rankMoves(rows)
   const gains = moves.filter((move) => move.places > 0)
   const drops = moves.filter((move) => move.places < 0)
+  const best = gains.length > 0 ? Math.max(...gains.map((move) => move.places)) : 0
+  const worst = drops.length > 0 ? Math.min(...drops.map((move) => move.places)) : 0
+  return {
+    gains: gains.filter((move) => move.places === best),
+    drops: drops.filter((move) => move.places === worst),
+  }
+}
+
+export function rankChangeSummary(rows: readonly { name: string; ranks: readonly (number | null)[] }[]): string {
+  const { gains, drops } = rankExtremes(rows)
   const parts: string[] = []
-  if (gains.length > 0) {
-    const best = Math.max(...gains.map((move) => move.places))
-    parts.push(sideSentence('Biggest gain', gains.filter((move) => move.places === best), best, 'better'))
-  }
-  if (drops.length > 0) {
-    const worst = Math.min(...drops.map((move) => move.places))
-    parts.push(sideSentence('Biggest drop', drops.filter((move) => move.places === worst), Math.abs(worst), 'worse'))
-  }
+  const best = gains[0]
+  const worst = drops[0]
+  if (best) parts.push(sideSentence('Biggest gain', gains, best.places, 'better'))
+  if (worst) parts.push(sideSentence('Biggest drop', drops, Math.abs(worst.places), 'worse'))
   if (parts.length === 0) return 'No rank changes in this window.'
   return parts.join(' ')
 }

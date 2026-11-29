@@ -38,8 +38,8 @@ that have a rank, to one decimal, or an em dash when every day is empty.
 
 The Position legend runs from 1 to 100+. Hovering it opens a popup titled
 "Definition: Amazon position", with ticks at 1, 5, 15, 40, 70, and 100+. The
-two paragraphs under that title are placeholder text. The timeframe line reads
-"Timeframe: 1 week".
+two paragraphs under that title are placeholder text. The timeframe line
+follows the date field: "Timeframe: 1 week", "2 weeks", or "3 weeks".
 
 Design case study: [Dribbble — Keyword Tracker](https://dribbble.com/shots/27680234-Design-Case-Study-4-Keyword-Tracker).
 
@@ -81,7 +81,7 @@ this visit.
 
 | Control | What it does |
 | ------- | ------------ |
-| Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns, merged runs, averages, and event bars follow that window. |
+| Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns, merged runs, averages, event bars, and the legend timeframe follow that window. The rows for the biggest gain and the biggest drop highlight for a moment. |
 | Keyword checkbox | Selects that row. A bar then shows the count, Select all, and Deselect all. |
 | Global events / Keywords | Collapses that group. Both start open. |
 | `skin care` | The only keyword with sub-rows. Expanding it shows PPC Sales, Brand Analytics, SQP Market share (with a % suffix), and an Amazon's Choice bar from 10–17 September. |

@@ -17,6 +17,7 @@ type KeywordRowProps = {
   expanded: boolean
   scrolled: boolean
   span: Span | null
+  flash?: 'gain' | 'drop' | 'gain-out' | 'drop-out'
   onToggleSelected: (id: string) => void
   onToggleExpanded: (id: string) => void
 }
@@ -56,6 +57,7 @@ export function KeywordRow({
   expanded,
   scrolled,
   span,
+  flash,
   onToggleSelected,
   onToggleExpanded,
 }: KeywordRowProps) {
@@ -74,7 +76,7 @@ export function KeywordRow({
 
   return (
     <>
-      <tr data-keyword={keyword.id}>
+      <tr data-keyword={keyword.id} data-rank-flash={flash}>
         <td className={cn(stickyClass(0, sticky), 'h-9 border-b border-border-primary')}>
           <div className="flex h-full items-center justify-center">
             <button

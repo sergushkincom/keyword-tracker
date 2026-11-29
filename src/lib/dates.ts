@@ -67,6 +67,12 @@ export function periodLabel(period: Period): string {
   return `${period.name} · ${formatRange(start.iso, end.iso)}`
 }
 
+/** Legend timeframe for the open window. Seven days is one week. */
+export function timeframeLabel(days: number): string {
+  const weeks = Math.max(1, Math.round(days / 7))
+  return weeks === 1 ? '1 week' : `${weeks} weeks`
+}
+
 /** ISO dates covered by a display-axis cell, chronological order. */
 export function displaySpan(
   startIndex: number,
