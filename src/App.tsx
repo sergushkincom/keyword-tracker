@@ -9,6 +9,7 @@ import { TableToolbar } from './components/TableToolbar.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { TrackerTable } from './components/TrackerTable.tsx'
 import { KEYWORDS } from './data/keywords.ts'
+import { filterKeywordsByName } from './lib/keywordFilter.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
 import { axisForDays, displayAxisFor, periodById, periodFromSearch, type PeriodId } from './lib/dates.ts'
 import type { Span } from './lib/highlight.ts'
@@ -24,6 +25,8 @@ export default function App() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [enteredId, setEnteredId] = useState<string | null>(null)
   const [periodId, setPeriodId] = useState<PeriodId>(() => periodFromSearch(window.location.search))
+  const [keywordQuery, setKeywordQuery] = useState('')
+  const keywords = filterKeywordsByName(KEYWORDS, keywordQuery)
   const displayAxis = displayAxisFor(axisForDays(periodById(periodId).days))
   const drawerOpenRef = useRef(false)
   drawerOpenRef.current = drawerOpen
@@ -110,7 +113,7 @@ export default function App() {
         <IconRail />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar theme={theme} onToggleTheme={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))} />
-          <main className="flex min-h-0 flex-1 flex-col gap-2 px-2 py-2">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-2 py-2">
             <FilterRow
               periodId={periodId}
               onPeriodChange={(id) => {
@@ -122,8 +125,9 @@ export default function App() {
               }}
             />
             <ProductCard />
-            <TableToolbar drawerOpen={drawerOpen} onNewEvent={openDrawer} />
+            <TableToolbar drawerOpen={drawerOpen} onNewEvent={openDrawer} query={keywordQuery} onQueryChange={setKeywordQuery} />
             <TrackerTable
+              keywords={keywords}
               events={events}
               displayAxis={displayAxis}
               drawerOpen={drawerOpen}
@@ -143,7 +147,7 @@ export default function App() {
       ) : null}
       <SelectionBar
         count={selected.size}
-        onSelectAll={() => setSelected(new Set(KEYWORDS.map((keyword) => keyword.id)))}
+        onSelectAll={() => setSelected(new Set(keywords.map((keyword) => keyword.id)))}
         onDeselectAll={() => setSelected(new Set())}
       />
     </div>

@@ -1,7 +1,7 @@
 import { Check, ChevronRight, Pin } from 'lucide-react'
 import { averageRank, type Keyword } from '../data/keywords.ts'
 import { DISPLAY_AXIS, displayIndex, olderValues, recentValues, type DayColumn } from '../lib/dates.ts'
-import { LABEL_W, stickyClass } from '../lib/columns.ts'
+import { type ColumnLayout, stickyClass } from '../lib/columns.ts'
 import type { Span } from '../lib/highlight.ts'
 import { displayOrder, toRuns } from '../lib/runs.ts'
 import { useRollFrom } from '../lib/useRollFrom.ts'
@@ -18,6 +18,8 @@ type KeywordRowProps = {
   scrolled: boolean
   span: Span | null
   flash?: 'gain' | 'drop' | 'gain-out' | 'drop-out'
+  layout: ColumnLayout
+  pane?: number
   onToggleSelected: (id: string) => void
   onToggleExpanded: (id: string) => void
 }
@@ -31,11 +33,13 @@ function ValueSeries({
   suffix,
   displayAxis,
   span,
+  pane,
 }: {
   values: readonly number[]
   suffix?: string
   displayAxis: readonly DayColumn[]
   span: Span | null
+  pane?: number
 }) {
   const rollFrom = useRollFrom(values, displayAxis.map((day) => day.iso))
   const hiddenAxis = DISPLAY_AXIS.slice(displayAxis.length)
@@ -48,6 +52,7 @@ function ValueSeries({
         colorize={false}
         suffix={suffix}
         rollFrom={rollFrom}
+        pane={pane}
       />
       {hiddenAxis.length > 0 ? (
         <SeriesCells
@@ -71,6 +76,8 @@ export function KeywordRow({
   scrolled,
   span,
   flash,
+  layout,
+  pane,
   onToggleSelected,
   onToggleExpanded,
 }: KeywordRowProps) {
@@ -81,6 +88,7 @@ export function KeywordRow({
   const collapseRight = displayIndex('2026-09-20', displayAxis)
   const expandable = Boolean(keyword.children?.length)
   const sticky = { scrolled, tone: 'primary' as const }
+  const showLabel = layout.label > 0
   const shown = keyword.labels.slice(0, 2)
   const extra = keyword.labels.length - shown.length
   const isos = displayAxis.map((day) => day.iso)
@@ -91,7 +99,7 @@ export function KeywordRow({
   return (
     <>
       <tr data-keyword={keyword.id} data-rank-flash={flash}>
-        <td className={cn(stickyClass(0, sticky), 'h-9 border-b border-border-primary')}>
+        <td className={cn(stickyClass(0, sticky, layout), 'h-9 border-b border-border-primary')}>
           <div className="flex h-full items-center justify-center">
             <button
               type="button"
@@ -111,9 +119,9 @@ export function KeywordRow({
         <th
           scope="row"
           aria-labelledby={`${keyword.id}-name`}
-          className={cn(stickyClass(1, sticky), 'h-9 overflow-hidden border-b border-border-primary text-left font-normal')}
+          className={cn(stickyClass(1, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary text-left font-normal')}
         >
-          <div className="flex h-full items-center gap-1 px-2">
+          <div className="flex h-full w-0 min-w-full items-center gap-1 overflow-hidden px-2">
             {expandable ? (
               <button
                 type="button"
@@ -129,18 +137,22 @@ export function KeywordRow({
             <span id={`${keyword.id}-name`} className="truncate">{keyword.name}</span>
           </div>
         </th>
-        <td className={cn(stickyClass(2, sticky), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
-          <div className="flex items-center gap-1 overflow-hidden" style={{ width: LABEL_W - 16 }}>
-            {shown.map((label) => (
-              <Chip key={label}>{label}</Chip>
-            ))}
-            {extra > 0 ? <Chip>{`+${extra}`}</Chip> : null}
-          </div>
-        </td>
-        <td className={cn(stickyClass(3, sticky), 'h-9 border-b border-border-primary px-2 text-right tabular-nums text-fg-primary')}>
-          <span className="sr-only">{average}</span>
-          <RollingNumber value={average} />
-        </td>
+        {showLabel ? (
+          <td className={cn(stickyClass(2, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
+            <div className="flex items-center gap-1 overflow-hidden" style={{ width: layout.label - 16 }}>
+              {shown.map((label) => (
+                <Chip key={label}>{label}</Chip>
+              ))}
+              {extra > 0 ? <Chip>{`+${extra}`}</Chip> : null}
+            </div>
+          </td>
+        ) : null}
+        {layout.rank > 0 ? (
+          <td className={cn(stickyClass(3, sticky, layout), 'h-9 border-b border-border-primary px-2 text-right tabular-nums text-fg-primary')}>
+            <span className="sr-only">{average}</span>
+            <RollingNumber value={average} />
+          </td>
+        ) : null}
         <SeriesCells
           runs={runs}
           span={span}
@@ -149,6 +161,7 @@ export function KeywordRow({
           rollFrom={rollFrom}
           collapseLeft={keyword.id === 'shampoo' && collapseLeft >= 0 ? collapseLeft : undefined}
           collapseRight={keyword.id === 'shampoo' && collapseRight >= 0 ? collapseRight : undefined}
+          pane={pane}
         />
         {hiddenAxis.length > 0 ? (
           <SeriesCells
@@ -175,26 +188,29 @@ export function KeywordRow({
                 scrolled={scrolled}
                 indent
                 chip={child.chip}
+                layout={layout}
               />
             ) : (
               <tr key={child.id} data-subrow={child.id}>
-                <td className={cn(stickyClass(0, sticky), 'h-9 border-b border-border-primary')} />
+                <td className={cn(stickyClass(0, sticky, layout), 'h-9 border-b border-border-primary')} />
                 <th
                   scope="row"
                   aria-labelledby={`${child.id}-name`}
-                  className={cn(stickyClass(1, sticky), 'h-9 overflow-hidden border-b border-border-primary text-left font-normal')}
+                  className={cn(stickyClass(1, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary text-left font-normal')}
                 >
-                  <div className="flex h-full items-center px-2 pl-8">
+                  <div className="flex h-full w-0 min-w-full items-center overflow-hidden px-2 pl-8">
                     <span id={`${child.id}-name`} className="truncate">{child.name}</span>
                   </div>
                 </th>
-                <td className={cn(stickyClass(2, sticky), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
-                  <div className="overflow-hidden" style={{ width: LABEL_W - 16 }}>
-                    <Chip>{child.chip}</Chip>
-                  </div>
-                </td>
-                <td className={cn(stickyClass(3, sticky), 'h-9 border-b border-border-primary')} />
-                <ValueSeries values={child.values} suffix={child.suffix} displayAxis={displayAxis} span={span} />
+                {showLabel ? (
+                  <td className={cn(stickyClass(2, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
+                    <div className="overflow-hidden" style={{ width: layout.label - 16 }}>
+                      <Chip>{child.chip}</Chip>
+                    </div>
+                  </td>
+                ) : null}
+                {layout.rank > 0 ? <td className={cn(stickyClass(3, sticky, layout), 'h-9 border-b border-border-primary')} /> : null}
+                <ValueSeries values={child.values} suffix={child.suffix} displayAxis={displayAxis} span={span} pane={pane} />
               </tr>
             ),
           )

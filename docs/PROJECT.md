@@ -12,11 +12,15 @@ Someone looking at a product's search ranks who needs to see, in one glance, whi
 
 ## What the screen does
 
-One product, ten keywords, and two events, over 4–24 September 2026. The newest day is on the left. 24 September is marked today. Weekend headers are quieter. The first four columns stay fixed while the days scroll.
+One product, ten keywords, and two events, over 4–24 September 2026. The newest day is on the left. 24 September is marked today. Weekend headers are quieter. The keyword name stays fixed while the days scroll. At a wide window the label and the average stay fixed too.
 
 Rank is a single-hue ramp from light to dark, because rank is ordered. A missing rank is a hatch. `toRuns` in `src/lib/runs.ts` joins consecutive equal values into one cell, after `displayOrder` puts the newest day first, so a run is consecutive days on screen.
 
 The table is a grid. Tab moves into it, and the arrow keys move from cell to cell, including across a merged run. Home and End move along the row; with Ctrl they move to the first or last cell. The caption names the window and states the biggest gain and the biggest drop in that window, so the movement reads without the color ramp. A gain is a move to a lower rank number, from the first day in the window that has a rank to the last.
+
+Search keywords filters the keyword rows by name. The match ignores case and can be any part of the name. Clearing the field shows all ten again. Global events stay on screen, because the field searches keywords only.
+
+On a narrow table the label column is dropped. On a phone the average is dropped too, and the icon rail is hidden, so about three day columns fit and a merged run stays readable. The keyword name stays fixed while the days scroll. A run wider than the visible days keeps its number at the start of the run. A wide window keeps the desktop columns.
 
 The date field switches the window:
 
@@ -62,13 +66,15 @@ Shipped and live at [https://denys-keyword-tracker.vercel.app](https://denys-key
 - Rank numbers roll when that window changes.
 - Arrow keys move through the rank grid. The caption names the window and states the biggest gain and drop.
 - The selection count rolls, and the bar slides away when the selection is cleared.
+- Search keywords filters the keyword rows by name. Clearing it shows all ten. Global events stay visible.
+- Narrow windows keep the keyword name fixed and give the width to the rank runs. A phone hides the icon rail and the average column.
 - README still and GIF of that table.
 - Unit tests and a CI gate for typecheck, lint, test, and the production build.
 - One demo address, denys-keyword-tracker.vercel.app, in the README and the page `<head>`. `vercel.json` sends the old keyword-tracker-nine.vercel.app host there with a permanent redirect.
 
 ## Known gaps
 
-These controls are visible and do not change the keywords, the ranks, or the events: search, the product and location fields, position type, the D and W marks, export, fullscreen, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect.
+These controls are visible and do not change the keywords, the ranks, or the events: the top-bar Search field, the product and location fields, position type, the D and W marks, export, fullscreen, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect. Search keywords does filter the rows.
 
 ## Rules
 

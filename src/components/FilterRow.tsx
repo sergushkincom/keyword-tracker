@@ -5,7 +5,7 @@ import { cn, iconStroke } from '../lib/cn.ts'
 
 function Field({ icon, text }: { icon: ReactNode; text: string }) {
   return (
-    <div className="flex h-8 items-center gap-2 rounded-control border border-border-input bg-bg-input px-2 text-fg-primary">
+    <div className="flex h-8 min-w-0 items-center gap-2 rounded-control border border-border-input bg-bg-input px-2 text-fg-primary">
       <span className="text-fg-tertiary">{icon}</span>
       <span className="truncate">{text}</span>
     </div>
@@ -45,7 +45,7 @@ export function FilterRow({ periodId, onPeriodChange }: FilterRowProps) {
     <div className="relative z-20 grid shrink-0 grid-cols-3 gap-2">
       <Field icon={<Package size={16} strokeWidth={iconStroke} />} text="Search or select product" />
       <Field icon={<MapPin size={16} strokeWidth={iconStroke} />} text="Miami, USA" />
-      <div ref={rootRef} className="relative">
+      <div ref={rootRef} className="relative min-w-0">
         <button
           type="button"
           className="flex h-8 w-full items-center gap-2 rounded-control border border-border-input bg-bg-input px-2 text-left text-fg-primary"

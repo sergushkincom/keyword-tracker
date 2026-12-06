@@ -1,3 +1,4 @@
+import { DAY_W } from '../lib/columns.ts'
 import { rankColor, rankText } from '../lib/rankColor.ts'
 import { COLUMN_WASH, washFrame, type Span } from '../lib/highlight.ts'
 import { displaySpan, type DayColumn } from '../lib/dates.ts'
@@ -31,6 +32,11 @@ type SeriesCellsProps = {
   rollFrom?: (run: Run) => number | null
   /** Columns outside the open window. They stay in the table so the width can ease shut. */
   skip?: boolean
+  /**
+   * Visible width of the day pane. When a run is wider than that pane, the
+   * number sits at the start of the run so it stays in view.
+   */
+  pane?: number
 }
 
 export function SeriesCells({
@@ -44,6 +50,7 @@ export function SeriesCells({
   animate,
   rollFrom,
   skip,
+  pane,
 }: SeriesCellsProps) {
   return (
     <>
@@ -64,6 +71,7 @@ export function SeriesCells({
         const body = run.value === null ? '' : formatSeriesValue(run.value)
         const source = run.value === null ? null : (rollFrom?.(run) ?? null)
         const from = source !== null && body !== '' && source !== run.value ? formatRollBody(source, body) : undefined
+        const leadNumber = pane !== undefined && !skip && pane > 0 && run.length * DAY_W > pane + 8
         return (
           <td
             key={run.startIndex}
@@ -85,7 +93,8 @@ export function SeriesCells({
               <div
                 aria-hidden="true"
                 className={cn(
-                  'relative z-[2] flex h-full items-center justify-center tabular-nums',
+                  'relative z-[2] flex h-full items-center tabular-nums',
+                  leadNumber ? 'justify-start px-2' : 'justify-center',
                   run.value !== null && (colorize ? rankText(run.value) : 'text-fg-primary'),
                   animate && 'rise-in',
                 )}
