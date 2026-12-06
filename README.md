@@ -28,7 +28,10 @@ Under that, the table's accessible name is "Keyword ranks and events,
 4 September 2026 to 24 September 2026". The columns are select, Events, Label,
 Av.Rank, and one column per day. The newest day is on the left. 24 September
 is marked today in the column header. Weekend headers use
-`text-fg-quaternary`. The first four columns stay fixed while the days scroll.
+`text-fg-quaternary`. At a wide window the first four columns stay fixed while
+the days scroll. On a narrower window the label column is dropped, and on a
+phone the average is dropped too, so the rank runs stay on screen. The keyword
+name stays fixed. Below 640px the icon rail is hidden.
 
 The seed is ten keywords in `src/data/keywords.ts` and two events in
 `src/data/events.ts`: Prime Day prep (5–11 September) and Price test $69
@@ -82,6 +85,7 @@ this visit.
 | Control | What it does |
 | ------- | ------------ |
 | Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns ease in and out. Merged runs, averages, event bars, and the legend timeframe follow that window. The rows for the biggest gain and the biggest drop highlight for a moment. |
+| Search keywords | Filters the keyword rows by name. Case does not matter. Clearing the field shows all ten. Global events stay. |
 | Keyword checkbox | Selects that row. A bar then shows the count, Select all, and Deselect all. |
 | Global events / Keywords | Collapses that group. Both start open. |
 | `skin care` | The only keyword with sub-rows. Expanding it shows PPC Sales, Brand Analytics, SQP Market share (with a % suffix), and an Amazon's Choice bar from 10–17 September. |
@@ -100,7 +104,7 @@ stored, and there is no server.
 
 These are visible and do not change the keywords, the ranks, or the events:
 
-- The top-bar Search field, including the ⌘K chip painted on it, and Search keywords
+- The top-bar Search field, including the ⌘K chip painted on it
 - The product and location fields
 - Position type, which only updates its own label (Organic, Sponsored, or Side-by-side)
 - The D / W marks. D is shown highlighted. Neither letter is a button.

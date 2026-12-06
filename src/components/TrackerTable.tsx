@@ -1,13 +1,13 @@
 import { ArrowDown, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
-import { KEYWORDS } from '../data/keywords.ts'
+import type { Keyword } from '../data/keywords.ts'
 import type { TrackerEvent } from '../data/events.ts'
 import { DISPLAY_AXIS, recentValues, type DayColumn } from '../lib/dates.ts'
 import { rankChangeSummary, rankExtremes } from '../lib/rankChange.ts'
 import { useMoveFlash, type MoveFlash } from '../lib/useMoveFlash.ts'
 import { columnDayLabel, trackerTableLabel } from '../lib/rankLabel.ts'
 import { useGridKeyboard } from '../lib/useGridKeyboard.ts'
-import { CHECK_W, DATE_ORIGIN, DAY_W, LABEL_W, NAME_W, RANK_W, stickyClass } from '../lib/columns.ts'
+import { DAY_W, columnVars, dateOriginOf, layoutForWidth, stickyClass, type ColumnLayout } from '../lib/columns.ts'
 import { COLUMN_WASH, type Span } from '../lib/highlight.ts'
 import { cn, iconStroke } from '../lib/cn.ts'
 import { EventRow } from './EventRow.tsx'
@@ -15,7 +15,13 @@ import { KeywordRow } from './KeywordRow.tsx'
 import { Legend } from './Legend.tsx'
 import { Wash } from './RankCell.tsx'
 
+function initialTableWidth(): number {
+  if (typeof window === 'undefined') return 1200
+  return Math.max(0, window.innerWidth - 72)
+}
+
 type TrackerTableProps = {
+  keywords: readonly Keyword[]
   events: TrackerEvent[]
   displayAxis: readonly DayColumn[]
   drawerOpen: boolean
@@ -42,16 +48,17 @@ function rowFlash(
   return phase === 'out' ? `${kind}-out` : kind
 }
 
-function legendBackground(span: Span | null): CSSProperties | undefined {
+function legendBackground(span: Span | null, origin: number): CSSProperties | undefined {
   if (!span) return undefined
-  const left = DATE_ORIGIN + span.start * DAY_W
-  const right = DATE_ORIGIN + (span.end + 1) * DAY_W
+  const left = origin + span.start * DAY_W
+  const right = origin + (span.end + 1) * DAY_W
   return {
     backgroundImage: `linear-gradient(to right, transparent ${left}px, ${COLUMN_WASH} ${left}px, ${COLUMN_WASH} ${right}px, transparent ${right}px)`,
   }
 }
 
 export function TrackerTable({
+  keywords,
   events,
   displayAxis,
   drawerOpen,
@@ -65,13 +72,19 @@ export function TrackerTable({
   const scrollerRef = useRef<HTMLDivElement>(null)
   const tableRef = useRef<HTMLTableElement>(null)
   const [scrolled, setScrolled] = useState(false)
-  const [viewportWidth, setViewportWidth] = useState(0)
+  const [viewportWidth, setViewportWidth] = useState(initialTableWidth)
   const [eventsOpen, setEventsOpen] = useState(true)
   const [keywordsOpen, setKeywordsOpen] = useState(true)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const headerSticky = { scrolled, header: true, tone: 'secondary' as const }
+  const layout = layoutForWidth(viewportWidth)
+  const origin = dateOriginOf(layout)
+  const pane = Math.max(0, viewportWidth - origin)
+  const showLabel = layout.label > 0
+  const showRank = layout.rank > 0
+  const lead = 2 + (showLabel ? 1 : 0) + (showRank ? 1 : 0)
   const caption = trackerTableLabel(displayAxis[displayAxis.length - 1]?.iso ?? '', displayAxis[0]?.iso ?? '')
-  const windowRows = KEYWORDS.map((keyword) => ({
+  const windowRows = keywords.map((keyword) => ({
     name: keyword.name,
     ranks: recentValues(keyword.ranks, displayAxis.length),
   }))
@@ -83,9 +96,12 @@ export function TrackerTable({
     events.map((event) => event.id).join(','),
     eventsOpen,
     keywordsOpen,
+    keywords.map((keyword) => keyword.id).join(','),
     [...expanded].join(','),
+    layout.label,
+    layout.name,
   ].join('|')
-  const grid = useGridKeyboard(scrollerRef, tableRef, structureKey)
+  const grid = useGridKeyboard(scrollerRef, tableRef, structureKey, origin)
 
   useLayoutEffect(() => {
     const element = scrollerRef.current
@@ -101,7 +117,7 @@ export function TrackerTable({
     const element = scrollerRef.current
     if (!element) return 0
     const x = clientX - element.getBoundingClientRect().left + element.scrollLeft
-    const raw = Math.floor((x - DATE_ORIGIN) / DAY_W)
+    const raw = Math.floor((x - origin) / DAY_W)
     return Math.min(displayAxis.length - 1, Math.max(0, raw))
   }
 
@@ -133,7 +149,8 @@ export function TrackerTable({
   return (
     <div
       ref={scrollerRef}
-      className="tracker-table min-h-0 flex-1 overflow-auto rounded-card border border-border-primary bg-bg-primary"
+      className="tracker-table min-h-0 min-w-0 flex-1 overflow-auto rounded-card border border-border-primary bg-bg-primary"
+      style={columnVars(layout, pane)}
       onScroll={(event) => setScrolled(event.currentTarget.scrollLeft > 0)}
     >
       <table
@@ -154,29 +171,33 @@ export function TrackerTable({
           </span>
         </caption>
         <colgroup>
-          <col style={{ width: CHECK_W }} />
-          <col style={{ width: NAME_W }} />
-          <col style={{ width: LABEL_W }} />
-          <col style={{ width: RANK_W }} />
+          <col style={{ width: layout.check }} />
+          <col style={{ width: layout.name }} />
+          {showLabel ? <col style={{ width: layout.label }} /> : null}
+          {showRank ? <col style={{ width: layout.rank }} /> : null}
         </colgroup>
         <thead>
           <tr>
-            <th scope="col" className={cn(stickyClass(0, headerSticky), 'border-b border-border-primary')}>
+            <th scope="col" className={cn(stickyClass(0, headerSticky, layout), 'border-b border-border-primary')}>
               <span className="sr-only">Select</span>
             </th>
-            <th scope="col" className={cn(stickyClass(1, headerSticky), 'border-b border-border-primary px-2 text-left font-normal text-fg-secondary')}>
-              Events
+            <th scope="col" className={cn(stickyClass(1, headerSticky, layout), 'border-b border-border-primary px-2 text-left font-normal text-fg-secondary')}>
+              <span className="block truncate">Events</span>
             </th>
-            <th scope="col" className={cn(stickyClass(2, headerSticky), 'border-b border-border-primary px-2 text-left font-normal text-fg-secondary')}>
-              Label
-            </th>
-            <th scope="col" className={cn(stickyClass(3, headerSticky), 'border-b border-border-primary px-2 text-right font-normal text-fg-secondary')}>
-              <span className="sr-only">Average rank</span>
-              <span aria-hidden="true" className="inline-flex items-center gap-1">
-                Av.Rank
-                <ArrowDown size={16} strokeWidth={iconStroke} className="text-fg-tertiary" />
-              </span>
-            </th>
+            {showLabel ? (
+              <th scope="col" className={cn(stickyClass(2, headerSticky, layout), 'border-b border-border-primary px-2 text-left font-normal text-fg-secondary')}>
+                Label
+              </th>
+            ) : null}
+            {showRank ? (
+              <th scope="col" className={cn(stickyClass(3, headerSticky, layout), 'border-b border-border-primary px-2 text-right font-normal text-fg-secondary')}>
+                <span className="sr-only">Average rank</span>
+                <span aria-hidden="true" className="inline-flex items-center justify-end gap-1">
+                  {showLabel ? 'Av.Rank' : 'Avg'}
+                  {showLabel ? <ArrowDown size={16} strokeWidth={iconStroke} className="text-fg-tertiary" /> : null}
+                </span>
+              </th>
+            ) : null}
             {DISPLAY_AXIS.map((day, index) => {
               const open = index < displayAxis.length
               const selectedColumn = open && span !== null && index >= span.start && index <= span.end
@@ -217,6 +238,7 @@ export function TrackerTable({
             scrolled={scrolled}
             span={span}
             displayAxis={displayAxis}
+            layout={layout}
             onToggle={() => setEventsOpen((open) => !open)}
           />
           {eventsOpen
@@ -233,14 +255,15 @@ export function TrackerTable({
                   scrolled={scrolled}
                   animate={event.id === enteredId}
                   onAnimated={event.id === enteredId ? onEntered : undefined}
+                  layout={layout}
                 />
               ))
             : null}
           <tr>
             <td
-              colSpan={4 + displayAxis.length}
+              colSpan={lead + displayAxis.length}
               className="relative z-[15] border-b border-border-primary bg-bg-primary p-1"
-              style={legendBackground(span)}
+              style={legendBackground(span, origin)}
             >
               <div className="day-fill">
                 <div className="sticky left-0 flex justify-end" style={{ width: viewportWidth || undefined }}>
@@ -259,15 +282,25 @@ export function TrackerTable({
             ) : null}
           </tr>
           <GroupHeader
-            label={`Keywords (${KEYWORDS.length})`}
+            label={`Keywords (${keywords.length})`}
             open={keywordsOpen}
             scrolled={scrolled}
             span={span}
             displayAxis={displayAxis}
+            layout={layout}
             onToggle={() => setKeywordsOpen((open) => !open)}
           />
+          {keywordsOpen && keywords.length === 0 ? (
+            <tr>
+              <td colSpan={lead + DISPLAY_AXIS.length} className="border-b border-border-primary p-0">
+                <div className="sticky left-0 px-3 py-2 text-fg-secondary" style={{ width: viewportWidth || undefined }}>
+                  No keywords match that search.
+                </div>
+              </td>
+            </tr>
+          ) : null}
           {keywordsOpen
-            ? KEYWORDS.map((keyword) => (
+            ? keywords.map((keyword) => (
                 <KeywordRow
                   key={keyword.id}
                   keyword={keyword}
@@ -277,6 +310,8 @@ export function TrackerTable({
                   scrolled={scrolled}
                   span={span}
                   flash={rowFlash(keyword.name, extremes, flashPhase)}
+                  layout={layout}
+                  pane={showLabel ? undefined : pane}
                   onToggleSelected={onToggleSelected}
                   onToggleExpanded={toggleExpanded}
                 />
@@ -294,6 +329,7 @@ function GroupHeader({
   scrolled,
   span,
   displayAxis,
+  layout,
   onToggle,
 }: {
   label: string
@@ -301,20 +337,26 @@ function GroupHeader({
   scrolled: boolean
   span: Span | null
   displayAxis: readonly DayColumn[]
+  layout: ColumnLayout
   onToggle: () => void
 }) {
   const sticky = { scrolled, tone: 'secondary' as const }
   return (
     <tr>
-      <td className={cn(stickyClass(0, sticky), 'h-9 border-b border-border-primary bg-bg-secondary')} />
-      <th scope="row" className={cn(stickyClass(1, sticky), 'h-9 border-b border-border-primary text-left font-normal')}>
-        <button type="button" className="flex h-full items-center gap-1 px-2 text-fg-secondary" aria-expanded={open} onClick={onToggle}>
-          <ChevronRight size={16} strokeWidth={iconStroke} className={open ? 'rotate-90' : undefined} />
-          {label}
+      <td className={cn(stickyClass(0, sticky, layout), 'h-9 border-b border-border-primary bg-bg-secondary')} />
+      <th scope="row" className={cn(stickyClass(1, sticky, layout), 'h-9 border-b border-border-primary text-left font-normal')}>
+        <button
+          type="button"
+          className="flex h-full w-0 min-w-full items-center gap-1 overflow-hidden px-2 text-fg-secondary"
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          <ChevronRight size={16} strokeWidth={iconStroke} className={cn('shrink-0', open && 'rotate-90')} />
+          <span className="truncate">{label}</span>
         </button>
       </th>
-      <td className={cn(stickyClass(2, sticky), 'h-9 border-b border-border-primary')} />
-      <td className={cn(stickyClass(3, sticky), 'h-9 border-b border-border-primary')} />
+      {layout.label > 0 ? <td className={cn(stickyClass(2, sticky, layout), 'h-9 border-b border-border-primary')} /> : null}
+      {layout.rank > 0 ? <td className={cn(stickyClass(3, sticky, layout), 'h-9 border-b border-border-primary')} /> : null}
       {DISPLAY_AXIS.map((day, index) => {
         const open = index < displayAxis.length
         return (

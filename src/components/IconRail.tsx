@@ -15,7 +15,7 @@ const ACTIVE = 'table'
 
 export function IconRail() {
   return (
-    <div className="flex h-full w-14 shrink-0 flex-col gap-1 border-r border-border-primary bg-bg-primary py-2" aria-hidden="true">
+    <div className="hidden h-full w-14 shrink-0 flex-col gap-1 border-r border-border-primary bg-bg-primary py-2 sm:flex" aria-hidden="true">
       {ICONS.map(([name, Icon]) => {
         const active = name === ACTIVE
         return (

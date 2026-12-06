@@ -8,9 +8,11 @@ type PositionType = (typeof POSITIONS)[number]
 type TableToolbarProps = {
   drawerOpen: boolean
   onNewEvent: () => void
+  query: string
+  onQueryChange: (query: string) => void
 }
 
-export function TableToolbar({ drawerOpen, onNewEvent }: TableToolbarProps) {
+export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange }: TableToolbarProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState<PositionType>('Organic')
   const [positionOpen, setPositionOpen] = useState(false)
@@ -46,16 +48,22 @@ export function TableToolbar({ drawerOpen, onNewEvent }: TableToolbarProps) {
   }, [positionOpen, addOpen])
 
   return (
-    <div ref={rootRef} className="flex shrink-0 items-center gap-2">
-      <input className="field w-60 px-2" placeholder="Search keywords" aria-label="Search keywords" />
+    <div ref={rootRef} className="relative z-50 flex shrink-0 flex-wrap items-center gap-2">
+      <input
+        className="field w-full min-w-0 px-2 sm:w-60 sm:flex-none"
+        placeholder="Search keywords"
+        aria-label="Search keywords"
+        value={query}
+        onChange={(event) => onQueryChange(event.target.value)}
+      />
       <div className="flex h-8 overflow-hidden rounded-control border border-border-input" role="group" aria-label="Granularity">
         <span className="flex items-center bg-bg-brand-tertiary px-2 text-fg-brand-primary">D</span>
         <span className="flex items-center px-2 text-fg-secondary">W</span>
       </div>
-      <div className="relative">
+      <div className="relative shrink-0">
         <button
           type="button"
-          className="flex h-8 items-center gap-2 rounded-control border border-border-input bg-bg-input px-2"
+          className="flex h-8 items-center gap-2 whitespace-nowrap rounded-control border border-border-input bg-bg-input px-2"
           aria-expanded={positionOpen}
           onClick={() => {
             setPositionOpen((open) => !open)
@@ -87,7 +95,7 @@ export function TableToolbar({ drawerOpen, onNewEvent }: TableToolbarProps) {
           </div>
         ) : null}
       </div>
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         <button type="button" className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary" aria-label="Export">
           <Download size={16} strokeWidth={iconStroke} />
         </button>

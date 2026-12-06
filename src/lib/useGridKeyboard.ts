@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type RefObject } from 'react'
-import { DATE_ORIGIN } from './columns.ts'
 import { focusTarget, gridKeyFromEvent, moveGrid, noteFocus, revealCell, syncGrid } from './gridNav.ts'
 
 export function useGridKeyboard(
   scrollerRef: RefObject<HTMLDivElement | null>,
   tableRef: RefObject<HTMLTableElement | null>,
   structureKey: string,
+  stickyLeft: number,
 ) {
   const focusInside = useRef(false)
 
@@ -21,8 +21,8 @@ export function useGridKeyboard(
     const target = focusTarget(cell)
     target.focus({ preventScroll: true })
     const scroller = scrollerRef.current
-    if (scroller) revealCell(scroller, cell, DATE_ORIGIN)
-  }, [structureKey, scrollerRef, tableRef])
+    if (scroller) revealCell(scroller, cell, stickyLeft)
+  }, [structureKey, scrollerRef, tableRef, stickyLeft])
 
   function onKeyDown(event: KeyboardEvent<HTMLTableElement>) {
     const parsed = gridKeyFromEvent(event)
@@ -34,7 +34,7 @@ export function useGridKeyboard(
     target.focus({ preventScroll: true })
     const scroller = scrollerRef.current
     const cell = target.closest('th, td')
-    if (scroller && cell instanceof HTMLElement) revealCell(scroller, cell, DATE_ORIGIN)
+    if (scroller && cell instanceof HTMLElement) revealCell(scroller, cell, stickyLeft)
   }
 
   function onFocus(event: FocusEvent<HTMLTableElement>) {

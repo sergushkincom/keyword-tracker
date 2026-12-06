@@ -1,7 +1,7 @@
 import type { EventColor } from '../data/events.ts'
 import { DISPLAY_AXIS, barSegments, displaySpan, formatRange, type DateSegment, type DayColumn } from '../lib/dates.ts'
 import { eventSpanLabel, spanWithDuration } from '../lib/rankLabel.ts'
-import { LABEL_W, stickyClass } from '../lib/columns.ts'
+import { type ColumnLayout, stickyClass } from '../lib/columns.ts'
 import type { Span } from '../lib/highlight.ts'
 import { cn } from '../lib/cn.ts'
 import { EventBar } from './EventBar.tsx'
@@ -20,6 +20,7 @@ type EventRowProps = {
   onAnimated?: () => void
   indent?: boolean
   chip?: string
+  layout: ColumnLayout
 }
 
 export function EventRow({
@@ -35,6 +36,7 @@ export function EventRow({
   onAnimated,
   indent,
   chip,
+  layout,
 }: EventRowProps) {
   const hiddenAxis = DISPLAY_AXIS.slice(displayAxis.length)
   const range = formatRange(startDate, endDate)
@@ -59,20 +61,22 @@ export function EventRow({
 
   return (
     <tr data-event={name}>
-      <td className={cn(stickyClass(0, sticky), 'h-9 border-b border-border-primary')} />
-      <th scope="row" className={cn(stickyClass(1, sticky), 'h-9 overflow-hidden border-b border-border-primary text-left font-normal')}>
-        <div className={cn('flex h-full items-center px-2', indent && 'pl-8', animate && 'rise-in')} onAnimationEnd={onAnimated}>
+      <td className={cn(stickyClass(0, sticky, layout), 'h-9 border-b border-border-primary')} />
+      <th scope="row" className={cn(stickyClass(1, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary text-left font-normal')}>
+        <div className={cn('flex h-full w-0 min-w-full items-center overflow-hidden px-2', indent && 'pl-8', animate && 'rise-in')} onAnimationEnd={onAnimated}>
           <span className="truncate">{name}</span>
         </div>
       </th>
-      <td className={cn(stickyClass(2, sticky), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
-        {chip ? (
-          <div className="overflow-hidden" style={{ width: LABEL_W - 16 }}>
-            <span className="inline-flex h-5 items-center rounded-chip bg-bg-tertiary px-1 text-cell text-fg-secondary">{chip}</span>
-          </div>
-        ) : null}
-      </td>
-      <td className={cn(stickyClass(3, sticky), 'h-9 border-b border-border-primary')} />
+      {layout.label > 0 ? (
+        <td className={cn(stickyClass(2, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
+          {chip ? (
+            <div className="overflow-hidden" style={{ width: layout.label - 16 }}>
+              <span className="inline-flex h-5 items-center rounded-chip bg-bg-tertiary px-1 text-cell text-fg-secondary">{chip}</span>
+            </div>
+          ) : null}
+        </td>
+      ) : null}
+      {layout.rank > 0 ? <td className={cn(stickyClass(3, sticky, layout), 'h-9 border-b border-border-primary')} /> : null}
       {cells(displayAxis, false)}
       {cells(hiddenAxis, true)}
     </tr>
