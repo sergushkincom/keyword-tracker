@@ -3,6 +3,7 @@ import { averageRank, type Keyword } from '../data/keywords.ts'
 import { DISPLAY_AXIS, displayIndex, olderValues, recentValues, type DayColumn } from '../lib/dates.ts'
 import { type ColumnLayout, stickyClass } from '../lib/columns.ts'
 import type { Span } from '../lib/highlight.ts'
+import { keywordNameParts } from '../lib/keywordFilter.ts'
 import { displayOrder, toRuns } from '../lib/runs.ts'
 import { useRollFrom } from '../lib/useRollFrom.ts'
 import { cn, iconStroke } from '../lib/cn.ts'
@@ -20,8 +21,15 @@ type KeywordRowProps = {
   flash?: 'gain' | 'drop' | 'gain-out' | 'drop-out'
   layout: ColumnLayout
   pane?: number
+  query: string
   onToggleSelected: (id: string) => void
   onToggleExpanded: (id: string) => void
+}
+
+function HighlightedKeyword({ name, query }: { name: string; query: string }) {
+  return keywordNameParts(name, query).map((part, index) =>
+    part.match ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>,
+  )
 }
 
 function Chip({ children }: { children: string }) {
@@ -78,6 +86,7 @@ export function KeywordRow({
   flash,
   layout,
   pane,
+  query,
   onToggleSelected,
   onToggleExpanded,
 }: KeywordRowProps) {
@@ -134,7 +143,9 @@ export function KeywordRow({
               </button>
             ) : null}
             {expandable ? <Pin size={16} strokeWidth={iconStroke} className="shrink-0 text-fg-tertiary" /> : null}
-            <span id={`${keyword.id}-name`} className="truncate">{keyword.name}</span>
+            <span id={`${keyword.id}-name`} className="truncate">
+              <HighlightedKeyword name={keyword.name} query={query} />
+            </span>
           </div>
         </th>
         {showLabel ? (

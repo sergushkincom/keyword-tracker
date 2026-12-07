@@ -26,6 +26,7 @@ export default function App() {
   const [enteredId, setEnteredId] = useState<string | null>(null)
   const [periodId, setPeriodId] = useState<PeriodId>(() => periodFromSearch(window.location.search))
   const [keywordQuery, setKeywordQuery] = useState('')
+  const keywordSearchRef = useRef<HTMLInputElement>(null)
   const keywords = filterKeywordsByName(KEYWORDS, keywordQuery)
   const displayAxis = displayAxisFor(axisForDays(periodById(periodId).days))
   const drawerOpenRef = useRef(false)
@@ -98,6 +99,11 @@ export default function App() {
     setSpan(null)
   }
 
+  function clearKeywordFilter() {
+    setKeywordQuery('')
+    keywordSearchRef.current?.focus()
+  }
+
   function toggleSelected(id: string) {
     setSelected((current) => {
       const next = new Set(current)
@@ -125,9 +131,20 @@ export default function App() {
               }}
             />
             <ProductCard />
-            <TableToolbar drawerOpen={drawerOpen} onNewEvent={openDrawer} query={keywordQuery} onQueryChange={setKeywordQuery} />
+            <TableToolbar
+              drawerOpen={drawerOpen}
+              onNewEvent={openDrawer}
+              query={keywordQuery}
+              onQueryChange={setKeywordQuery}
+              searchRef={keywordSearchRef}
+            />
+            <p id="keyword-count" className="sr-only" aria-live="polite" aria-atomic="true">
+              {keywords.length === 1 ? '1 keyword' : `${keywords.length} keywords`}
+            </p>
             <TrackerTable
               keywords={keywords}
+              query={keywordQuery}
+              onClearFilter={clearKeywordFilter}
               events={events}
               displayAxis={displayAxis}
               drawerOpen={drawerOpen}

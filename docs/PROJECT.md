@@ -18,7 +18,7 @@ Rank is a single-hue ramp from light to dark, because rank is ordered. A missing
 
 The table is a grid. Tab moves into it, and the arrow keys move from cell to cell, including across a merged run. Home and End move along the row; with Ctrl they move to the first or last cell. The caption names the window and states the biggest gain and the biggest drop in that window, so the movement reads without the color ramp. A gain is a move to a lower rank number, from the first day in the window that has a rank to the last.
 
-Search keywords filters the keyword rows by name. The match ignores case and can be any part of the name. Clearing the field shows all ten again. Global events stay on screen, because the field searches keywords only.
+Search keywords filters the keyword rows by name. The match ignores case and can be any part of the name. The matched letters are marked. The keyword count rolls when the number of rows changes, and a polite live region announces that count. Reduced motion updates the number in place. When nothing matches, the keyword block keeps its height and shows an icon, No keyword matches "…", and Clear filter, which clears the field and focuses it. Clearing the field shows all ten again. Global events stay on screen, because the field searches keywords only.
 
 On a narrow table the label column is dropped. On a phone the average is dropped too, and the icon rail is hidden, so about three day columns fit and a merged run stays readable. The keyword name stays fixed while the days scroll. A run wider than the visible days keeps its number at the start of the run. A wide window keeps the desktop columns.
 
@@ -66,7 +66,7 @@ Shipped and live at [https://denys-keyword-tracker.vercel.app](https://denys-key
 - Rank numbers roll when that window changes.
 - Arrow keys move through the rank grid. The caption names the window and states the biggest gain and drop.
 - The selection count rolls, and the bar slides away when the selection is cleared.
-- Search keywords filters the keyword rows by name. Clearing it shows all ten. Global events stay visible.
+- Search keywords filters the keyword rows by name. A match is marked, the count rolls, and no match shows an empty state with Clear filter. Clearing the field shows all ten. Global events stay visible.
 - Narrow windows keep the keyword name fixed and give the width to the rank runs. A phone hides the icon rail and the average column.
 - README still and GIF of that table.
 - Unit tests and a CI gate for typecheck, lint, test, and the production build.
