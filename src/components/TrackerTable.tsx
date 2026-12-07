@@ -1,4 +1,4 @@
-import { ArrowDown, ChevronRight } from 'lucide-react'
+import { ArrowDown, ChevronRight, SearchX } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Keyword } from '../data/keywords.ts'
 import type { TrackerEvent } from '../data/events.ts'
@@ -9,11 +9,16 @@ import { columnDayLabel, trackerTableLabel } from '../lib/rankLabel.ts'
 import { useGridKeyboard } from '../lib/useGridKeyboard.ts'
 import { DAY_W, columnVars, dateOriginOf, layoutForWidth, stickyClass, type ColumnLayout } from '../lib/columns.ts'
 import { COLUMN_WASH, type Span } from '../lib/highlight.ts'
+import { emptyKeywordMessage } from '../lib/keywordFilter.ts'
 import { cn, iconStroke } from '../lib/cn.ts'
 import { EventRow } from './EventRow.tsx'
 import { KeywordRow } from './KeywordRow.tsx'
 import { Legend } from './Legend.tsx'
+import { RollingNumber } from './RollingNumber.tsx'
 import { Wash } from './RankCell.tsx'
+
+/** A stacked empty state fits in this height. Shorter blocks stay on one line so the row does not grow. */
+const ROOMY_EMPTY_HEIGHT = 168
 
 function initialTableWidth(): number {
   if (typeof window === 'undefined') return 1200
@@ -22,6 +27,8 @@ function initialTableWidth(): number {
 
 type TrackerTableProps = {
   keywords: readonly Keyword[]
+  query: string
+  onClearFilter: () => void
   events: TrackerEvent[]
   displayAxis: readonly DayColumn[]
   drawerOpen: boolean
@@ -59,6 +66,8 @@ function legendBackground(span: Span | null, origin: number): CSSProperties | un
 
 export function TrackerTable({
   keywords,
+  query,
+  onClearFilter,
   events,
   displayAxis,
   drawerOpen,
@@ -71,6 +80,10 @@ export function TrackerTable({
 }: TrackerTableProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const tableRef = useRef<HTMLTableElement>(null)
+  const keywordBodyRef = useRef<HTMLTableSectionElement>(null)
+  const captionRef = useRef<HTMLTableCaptionElement>(null)
+  const [keywordBodyHeight, setKeywordBodyHeight] = useState(0)
+  const [captionHeight, setCaptionHeight] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(initialTableWidth)
   const [eventsOpen, setEventsOpen] = useState(true)
@@ -112,6 +125,22 @@ export function TrackerTable({
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+
+  // Hold the keyword block, and the caption, at the height they had with rows.
+  // A shorter "no rank changes" line would otherwise pull the table up on a narrow window.
+  useLayoutEffect(() => {
+    const body = keywordBodyRef.current
+    if (!body || !keywordsOpen || keywords.length === 0) return
+    const next = body.offsetHeight
+    if (next > 0) setKeywordBodyHeight((current) => (current === next ? current : next))
+  }, [keywords, keywordsOpen, expanded, displayAxis, layout])
+
+  useLayoutEffect(() => {
+    const caption = captionRef.current
+    if (!caption || keywords.length === 0) return
+    const next = caption.offsetHeight
+    if (next > 0) setCaptionHeight((current) => (current === next ? current : next))
+  }, [keywords, displayAxis, viewportWidth, summary])
 
   function indexFromClientX(clientX: number): number {
     const element = scrollerRef.current
@@ -162,7 +191,11 @@ export function TrackerTable({
         onFocus={grid.onFocus}
         onBlur={grid.onBlur}
       >
-        <caption className="sticky left-0 z-40 border-b border-border-primary bg-bg-secondary px-3 py-2 text-left text-cell font-normal text-fg-secondary">
+        <caption
+          ref={captionRef}
+          className="sticky left-0 z-40 border-b border-border-primary bg-bg-secondary px-3 py-2 text-left text-cell font-normal text-fg-secondary"
+          style={keywords.length === 0 && captionHeight > 0 ? { minHeight: captionHeight } : undefined}
+        >
           <span id="tracker-caption" className="block text-fg-primary">
             {caption}.
           </span>
@@ -282,7 +315,8 @@ export function TrackerTable({
             ) : null}
           </tr>
           <GroupHeader
-            label={`Keywords (${keywords.length})`}
+            label="Keywords"
+            count={keywords.length}
             open={keywordsOpen}
             scrolled={scrolled}
             span={span}
@@ -290,14 +324,16 @@ export function TrackerTable({
             layout={layout}
             onToggle={() => setKeywordsOpen((open) => !open)}
           />
+        </tbody>
+        <tbody ref={keywordBodyRef}>
           {keywordsOpen && keywords.length === 0 ? (
-            <tr>
-              <td colSpan={lead + DISPLAY_AXIS.length} className="border-b border-border-primary p-0">
-                <div className="sticky left-0 px-3 py-2 text-fg-secondary" style={{ width: viewportWidth || undefined }}>
-                  No keywords match that search.
-                </div>
-              </td>
-            </tr>
+            <EmptyFilter
+              query={query}
+              height={keywordBodyHeight}
+              viewportWidth={viewportWidth}
+              colSpan={lead + DISPLAY_AXIS.length}
+              onClear={onClearFilter}
+            />
           ) : null}
           {keywordsOpen
             ? keywords.map((keyword) => (
@@ -312,6 +348,7 @@ export function TrackerTable({
                   flash={rowFlash(keyword.name, extremes, flashPhase)}
                   layout={layout}
                   pane={showLabel ? undefined : pane}
+                  query={query}
                   onToggleSelected={onToggleSelected}
                   onToggleExpanded={toggleExpanded}
                 />
@@ -325,6 +362,7 @@ export function TrackerTable({
 
 function GroupHeader({
   label,
+  count,
   open,
   scrolled,
   span,
@@ -333,6 +371,7 @@ function GroupHeader({
   onToggle,
 }: {
   label: string
+  count?: number
   open: boolean
   scrolled: boolean
   span: Span | null
@@ -352,7 +391,21 @@ function GroupHeader({
           onClick={onToggle}
         >
           <ChevronRight size={16} strokeWidth={iconStroke} className={cn('shrink-0', open && 'rotate-90')} />
-          <span className="truncate">{label}</span>
+          {count === undefined ? (
+            <span className="truncate">{label}</span>
+          ) : (
+            <>
+              <span className="sr-only">{`${label} (${count})`}</span>
+              <span aria-hidden="true" className="flex min-w-0 items-center">
+                <span className="truncate">{label}</span>
+                <span className="inline-flex shrink-0 items-center">
+                  <span className="whitespace-pre"> (</span>
+                  <RollingNumber value={String(count)} />
+                  <span>)</span>
+                </span>
+              </span>
+            </>
+          )}
         </button>
       </th>
       {layout.label > 0 ? <td className={cn(stickyClass(2, sticky, layout), 'h-9 border-b border-border-primary')} /> : null}
@@ -371,6 +424,59 @@ function GroupHeader({
           </td>
         )
       })}
+    </tr>
+  )
+}
+
+function EmptyFilter({
+  query,
+  height,
+  viewportWidth,
+  colSpan,
+  onClear,
+}: {
+  query: string
+  height: number
+  viewportWidth: number
+  colSpan: number
+  onClear: () => void
+}) {
+  const roomy = height >= ROOMY_EMPTY_HEIGHT
+  const message = emptyKeywordMessage(query)
+  return (
+    <tr data-keyword-empty="">
+      <td
+        colSpan={colSpan}
+        data-grid-skip="true"
+        className={cn('border-b border-border-primary p-0', roomy ? 'align-top' : 'align-middle')}
+        style={height > 0 ? { height } : undefined}
+      >
+        <div
+          className={cn(
+            'sticky left-0 flex justify-center',
+            roomy ? 'flex-col items-center gap-3 px-3 pt-8 text-center' : 'items-center gap-2 px-3',
+          )}
+          style={{ width: viewportWidth || undefined }}
+        >
+          <SearchX
+            size={roomy ? 32 : 16}
+            strokeWidth={iconStroke}
+            aria-hidden="true"
+            className="shrink-0 text-fg-tertiary"
+          />
+          <p className={cn('min-w-0 text-fg-secondary', roomy ? 'line-clamp-2 max-w-md' : 'truncate')}>{message}</p>
+          <button
+            type="button"
+            className={cn(
+              'shrink-0 rounded-control border border-border-input bg-bg-input text-fg-primary hover:bg-bg-primary-hover',
+              roomy ? 'h-8 px-3' : 'h-7 px-2',
+            )}
+            onClick={onClear}
+          >
+            Clear filter
+          </button>
+        </div>
+      </td>
     </tr>
   )
 }

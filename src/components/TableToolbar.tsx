@@ -1,5 +1,5 @@
 import { ChevronDown, Download, Maximize2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { cn, iconStroke } from '../lib/cn.ts'
 
 const POSITIONS = ['Organic', 'Sponsored', 'Side-by-side'] as const
@@ -10,9 +10,10 @@ type TableToolbarProps = {
   onNewEvent: () => void
   query: string
   onQueryChange: (query: string) => void
+  searchRef: RefObject<HTMLInputElement | null>
 }
 
-export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange }: TableToolbarProps) {
+export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, searchRef }: TableToolbarProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState<PositionType>('Organic')
   const [positionOpen, setPositionOpen] = useState(false)
@@ -50,6 +51,7 @@ export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange }: T
   return (
     <div ref={rootRef} className="relative z-50 flex shrink-0 flex-wrap items-center gap-2">
       <input
+        ref={searchRef}
         className="field w-full min-w-0 px-2 sm:w-60 sm:flex-none"
         placeholder="Search keywords"
         aria-label="Search keywords"

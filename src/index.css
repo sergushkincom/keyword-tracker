@@ -234,6 +234,15 @@ body {
   container-type: inline-size;
 }
 
+/* Matched keyword letters. A brand mix, so light and dark both sit on the row. */
+.tracker-table mark {
+  background-color: color-mix(in oklch, var(--bg-brand-primary) 32%, var(--bg-primary));
+  color: var(--fg-primary);
+  border-radius: 2px;
+  padding: 0;
+  font: inherit;
+}
+
 .tracker-table caption {
   caption-side: top;
   box-sizing: border-box;

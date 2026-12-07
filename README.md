@@ -85,7 +85,7 @@ this visit.
 | Control | What it does |
 | ------- | ------------ |
 | Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns ease in and out. Merged runs, averages, event bars, and the legend timeframe follow that window. The rows for the biggest gain and the biggest drop highlight for a moment. |
-| Search keywords | Filters the keyword rows by name. Case does not matter. Clearing the field shows all ten. Global events stay. |
+| Search keywords | Filters the keyword rows by name. Case does not matter. The matched letters are marked, and the count rolls. No match keeps the table height and offers Clear filter. Clearing the field shows all ten. Global events stay. |
 | Keyword checkbox | Selects that row. A bar then shows the count, Select all, and Deselect all. |
 | Global events / Keywords | Collapses that group. Both start open. |
 | `skin care` | The only keyword with sub-rows. Expanding it shows PPC Sales, Brand Analytics, SQP Market share (with a % suffix), and an Amazon's Choice bar from 10–17 September. |

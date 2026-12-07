@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { KEYWORDS } from '../data/keywords.ts'
-import { filterKeywordsByName } from './keywordFilter.ts'
+import { emptyKeywordMessage, filterKeywordsByName, keywordNameParts } from './keywordFilter.ts'
 
 const NAMES = [
   'shampoo and conditioner',
@@ -51,5 +51,48 @@ describe('filterKeywordsByName', () => {
 
   it('returns no rows when nothing matches', () => {
     assert.deepEqual(filterKeywordsByName(KEYWORDS, 'zzz'), [])
+  })
+})
+
+describe('keywordNameParts', () => {
+  it('leaves the name unmarked when the query is empty', () => {
+    assert.deepEqual(keywordNameParts('shampoo', ''), [{ text: 'shampoo', match: false }])
+    assert.deepEqual(keywordNameParts('shampoo', '   '), [{ text: 'shampoo', match: false }])
+  })
+
+  it('marks the matched letters and keeps the original case', () => {
+    assert.deepEqual(keywordNameParts('Retinol Serum', 'serum'), [
+      { text: 'Retinol ', match: false },
+      { text: 'Serum', match: true },
+    ])
+  })
+
+  it('marks every occurrence', () => {
+    assert.deepEqual(keywordNameParts('shampoo', 'o'), [
+      { text: 'shamp', match: false },
+      { text: 'o', match: true },
+      { text: 'o', match: true },
+    ])
+  })
+
+  it('joins back to the original name', () => {
+    const name = 'shampoo and conditioner'
+    const parts = keywordNameParts(name, 'SHAM')
+    assert.equal(parts.map((part) => part.text).join(''), name)
+    assert.deepEqual(
+      parts.filter((part) => part.match).map((part) => part.text),
+      ['sham'],
+    )
+  })
+
+  it('marks nothing when the name does not contain the query', () => {
+    assert.deepEqual(keywordNameParts('beauty', 'zzz'), [{ text: 'beauty', match: false }])
+  })
+})
+
+describe('emptyKeywordMessage', () => {
+  it('quotes the trimmed query', () => {
+    assert.equal(emptyKeywordMessage('zzz'), 'No keyword matches "zzz"')
+    assert.equal(emptyKeywordMessage('  serum  '), 'No keyword matches "serum"')
   })
 })
