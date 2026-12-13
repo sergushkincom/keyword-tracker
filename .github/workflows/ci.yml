@@ -49,3 +49,19 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      # Cloudflare Pages would run a functions/ dir or _worker.js as a Worker.
+      # That is the server runtime this static export is not allowed to grow.
+      - name: Static export guard
+        run: |
+          set -eu
+          if [ -e dist/functions ] || [ -e dist/_worker.js ] || [ -e functions ] || [ -e _worker.js ]; then
+            echo "Static export only. Remove functions/ and _worker.js so Pages does not run a Worker."
+            exit 1
+          fi
+          for cfg in next.config.ts next.config.js next.config.mjs next.config.cjs; do
+            if [ -f "$cfg" ] && ! grep -Eq "output:[[:space:]]*['\"]export['\"]" "$cfg"; then
+              echo "$cfg must keep output: 'export'"
+              exit 1
+            fi
+          done
