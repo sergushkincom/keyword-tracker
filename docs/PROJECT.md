@@ -1,6 +1,6 @@
 # Keyword Tracker — project passport
 
-Keyword Tracker is a clickable front-end prototype of a keyword rank tracker, live at [https://keyword-tracker.pages.dev](https://keyword-tracker.pages.dev).
+Keyword Tracker is a clickable front-end prototype of a keyword rank tracker, live at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev).
 
 **One-line promise:** the table is the chart. Days that share a rank join into one cell, so a flat run reads as a wide block and a jumpy run reads as a row of narrow cells.
 
@@ -56,11 +56,11 @@ npm run build
 
 `npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, and the rank-change summary). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build.
 
-Hosting is Cloudflare Pages at [https://keyword-tracker.pages.dev](https://keyword-tracker.pages.dev). Static export only: build command `npm run build`, output directory `dist`. No server code, no `functions/` directory, and no `_worker.js`. The page sets no frame-blocking header, so it can sit in an iframe. The old [https://denys-keyword-tracker.vercel.app](https://denys-keyword-tracker.vercel.app) deployment stays up for now.
+Hosting is Cloudflare Pages at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev). Static export only: build command `npm run build`, output directory `dist`. No server code, no `functions/` directory, and no `_worker.js`. The page sets no frame-blocking header, so it can sit in an iframe. The old [https://denys-keyword-tracker.vercel.app](https://denys-keyword-tracker.vercel.app) deployment stays up for now.
 
 ## Status
 
-Shipped and live at [https://keyword-tracker.pages.dev](https://keyword-tracker.pages.dev):
+Shipped and live at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev):
 
 - The merged-cell rank table, event bars, and the new-event drawer.
 - Light and dark for this visit.
@@ -72,7 +72,7 @@ Shipped and live at [https://keyword-tracker.pages.dev](https://keyword-tracker.
 - Narrow windows keep the keyword name fixed and give the width to the rank runs. A phone hides the icon rail and the average column.
 - README still and GIF of that table.
 - Unit tests and a CI gate for typecheck, lint, test, and the production build.
-- One demo address, keyword-tracker.pages.dev, in the README and the page `<head>`. The old denys-keyword-tracker.vercel.app deployment stays up. `vercel.json` still sends keyword-tracker-nine.vercel.app there with a permanent redirect.
+- One demo address, keyword-tracker-b3d.pages.dev, in the README and the page `<head>`. The old denys-keyword-tracker.vercel.app deployment stays up. `vercel.json` still sends keyword-tracker-nine.vercel.app there with a permanent redirect.
 
 ## Known gaps
 
