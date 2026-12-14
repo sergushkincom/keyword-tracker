@@ -20,6 +20,8 @@ The table is a grid. Tab moves into it, and the arrow keys move from cell to cel
 
 Search keywords filters the keyword rows by name. The match ignores case and can be any part of the name. The matched letters are marked. The keyword count rolls when the number of rows changes, and a polite live region announces that count. Reduced motion updates the number in place. When nothing matches, the keyword block keeps its height and shows an icon, No keyword matches "…", and Clear filter, which clears the field and focuses it. Clearing the field shows all ten again. Global events stay on screen, because the field searches keywords only.
 
+Hovering or focusing a keyword name opens a popover of that keyword's ranks for the days on screen. Older days are on the left and today is on the right. A lower rank sits higher, because a lower number is better. A soft gradient fills under the line, the best rank is marked, and today is a dot. Empty days break the line. The line draws in from the left when the popover opens. Reduced motion shows the line already drawn. The popover states the best rank and today's rank, for example "best 3, today 7". That sentence is the name cell's description, so a screen reader hears it when the name is focused.
+
 On a narrow table the label column is dropped. On a phone the average is dropped too, and the icon rail is hidden, so about three day columns fit and a merged run stays readable. The keyword name stays fixed while the days scroll. A run wider than the visible days keeps its number at the start of the run. A wide window keeps the desktop columns.
 
 The date field switches the window:
@@ -54,7 +56,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, and the rank-change summary). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build.
+`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, the rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build.
 
 Hosting is Cloudflare Pages at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev). Static export only: build command `npm run build`, output directory `dist`. No server code, no `functions/` directory, and no `_worker.js`. The page sets no frame-blocking header, so it can sit in an iframe. The old [https://denys-keyword-tracker.vercel.app](https://denys-keyword-tracker.vercel.app) deployment stays up for now.
 
@@ -69,6 +71,7 @@ Shipped and live at [https://keyword-tracker-b3d.pages.dev](https://keyword-trac
 - Arrow keys move through the rank grid. The caption names the window and states the biggest gain and drop.
 - The selection count rolls, and the bar slides away when the selection is cleared.
 - Search keywords filters the keyword rows by name. A match is marked, the count rolls, and no match shows an empty state with Clear filter. Clearing the field shows all ten. Global events stay visible.
+- Hovering or focusing a keyword name opens its rank trend for the days on screen. The line draws in, the best rank is marked, and today is a dot. Reduced motion shows the line already drawn.
 - Narrow windows keep the keyword name fixed and give the width to the rank runs. A phone hides the icon rail and the average column.
 - README still and GIF of that table.
 - Unit tests and a CI gate for typecheck, lint, test, and the production build.

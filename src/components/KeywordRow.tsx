@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { Check, ChevronRight, Pin } from 'lucide-react'
 import { averageRank, type Keyword } from '../data/keywords.ts'
 import { DISPLAY_AXIS, displayIndex, olderValues, recentValues, type DayColumn } from '../lib/dates.ts'
@@ -8,6 +9,7 @@ import { displayOrder, toRuns } from '../lib/runs.ts'
 import { useRollFrom } from '../lib/useRollFrom.ts'
 import { cn, iconStroke } from '../lib/cn.ts'
 import { EventRow } from './EventRow.tsx'
+import { RankTrendPopover } from './RankTrendPopover.tsx'
 import { RollingNumber } from './RollingNumber.tsx'
 import { SeriesCells } from './RankCell.tsx'
 
@@ -104,6 +106,10 @@ export function KeywordRow({
   const rollFrom = useRollFrom(keyword.ranks, isos)
   const hiddenAxis = DISPLAY_AXIS.slice(days)
   const average = averageRank(ranks)
+  const [trendHover, setTrendHover] = useState(false)
+  const [trendFocus, setTrendFocus] = useState(false)
+  const trendAnchor = useRef<HTMLTableCellElement>(null)
+  const trendDays = [...displayAxis].reverse().map((day) => ({ iso: day.iso, isToday: day.isToday }))
 
   return (
     <>
@@ -126,9 +132,19 @@ export function KeywordRow({
           </div>
         </td>
         <th
+          ref={trendAnchor}
           scope="row"
           aria-labelledby={`${keyword.id}-name`}
+          aria-describedby={`${keyword.id}-trend`}
           className={cn(stickyClass(1, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary text-left font-normal')}
+          onMouseEnter={() => setTrendHover(true)}
+          onMouseLeave={() => setTrendHover(false)}
+          onFocus={() => setTrendFocus(true)}
+          onBlur={(event) => {
+            const next = event.relatedTarget
+            if (next instanceof Node && event.currentTarget.contains(next)) return
+            setTrendFocus(false)
+          }}
         >
           <div className="flex h-full w-0 min-w-full items-center gap-1 overflow-hidden px-2">
             {expandable ? (
@@ -137,6 +153,7 @@ export function KeywordRow({
                 className="flex h-4 w-4 items-center justify-center text-fg-tertiary"
                 aria-expanded={expanded}
                 aria-label={`${expanded ? 'Collapse' : 'Expand'} ${keyword.name}`}
+                aria-describedby={`${keyword.id}-trend`}
                 onClick={() => onToggleExpanded(keyword.id)}
               >
                 <ChevronRight size={16} strokeWidth={iconStroke} className={expanded ? 'rotate-90' : undefined} />
@@ -147,6 +164,15 @@ export function KeywordRow({
               <HighlightedKeyword name={keyword.name} query={query} />
             </span>
           </div>
+          <RankTrendPopover
+            id={`${keyword.id}-trend`}
+            keywordId={keyword.id}
+            name={keyword.name}
+            ranks={ranks}
+            days={trendDays}
+            open={trendHover || trendFocus}
+            anchor={trendAnchor}
+          />
         </th>
         {showLabel ? (
           <td className={cn(stickyClass(2, sticky, layout), 'h-9 overflow-hidden border-b border-border-primary px-2')}>
