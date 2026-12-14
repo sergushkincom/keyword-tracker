@@ -77,6 +77,14 @@ days". A missing rank reads "No rank" plus the dates. An event bar reads the eve
 name and the span. Hovering the bar shows the name and the date range, and the
 label is drawn on the bar when the span is wide enough to fit it.
 
+Hovering or focusing a keyword name opens a small chart of that keyword's
+ranks for the days on screen. Older days are on the left. A lower rank sits
+higher. A soft gradient fills under the line, the best rank is marked, and
+today is a dot. Empty days leave a gap. The line draws in when the popover
+opens, and reduced motion shows it already drawn. The text under the chart
+reads the best rank and today's rank, for example "best 3, today 71" for
+shampoo. That sentence is also the name cell's description.
+
 ## Using it
 
 Theme starts light. The top-bar button switches between light and dark for
@@ -86,6 +94,7 @@ this visit.
 | ------- | ------------ |
 | Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns ease in and out. Merged runs, averages, event bars, and the legend timeframe follow that window. The rows for the biggest gain and the biggest drop highlight for a moment. |
 | Search keywords | Filters the keyword rows by name. Case does not matter. The matched letters are marked, and the count rolls. No match keeps the table height and offers Clear filter. Clearing the field shows all ten. Global events stay. |
+| Keyword name | Hover or focus opens that keyword's rank trend for the days on screen. |
 | Keyword checkbox | Selects that row. A bar then shows the count, Select all, and Deselect all. |
 | Global events / Keywords | Collapses that group. Both start open. |
 | `skin care` | The only keyword with sub-rows. Expanding it shows PPC Sales, Brand Analytics, SQP Market share (with a % suffix), and an Amazon's Choice bar from 10–17 September. |
@@ -127,9 +136,11 @@ npm run lint
 npm run build
 ```
 
-`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs and the six
-rank bands). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22,
-then runs typecheck, lint, test, and the production build.
+`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six
+rank bands, the time windows, the rank roll, arrow-key movement, the
+rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint.
+CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the
+production build.
 
 ## Built with
 

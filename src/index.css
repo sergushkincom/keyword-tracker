@@ -375,7 +375,21 @@ body {
   background-color: var(--bg-primary);
 }
 
+/* Left-to-right draw for the keyword rank sparkline. The gradient sits under the line. */
+@keyframes rank-trend-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.rank-trend-draw {
+  animation: rank-trend-draw 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rank-trend-draw {
+    animation: none;
+  }
+
   .tracker-table tr[data-rank-flash] > :is(th, td) {
     transition: none;
   }
