@@ -31,7 +31,7 @@ export function SiteFooter() {
             {l.label}
           </a>
         ))}
-        <a href="https://sergushkin.com" target="_blank" rel="noreferrer" className={`${link} gap-0.5`}>
+        <a href="https://sergushkin.dev" target="_blank" rel="noreferrer" className={`${link} gap-0.5`}>
           Built by <span className="text-fg-primary">Denys Sergushkin</span>
           <ArrowUpRight aria-hidden size={12} />
         </a>

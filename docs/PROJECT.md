@@ -56,7 +56,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, the rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build.
+`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, the rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build. A separate cost-guard workflow fails the pull request if middleware, a proxy, on-demand rendering, an Edge Open Graph route, or unguarded image optimization appears.
 
 Hosting is Cloudflare Pages at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev). Static export only: build command `npm run build`, output directory `dist`. No server code, no `functions/` directory, and no `_worker.js`. The page sets no frame-blocking header, so it can sit in an iframe. The old [https://denys-keyword-tracker.vercel.app](https://denys-keyword-tracker.vercel.app) deployment stays up for now.
 
@@ -74,7 +74,7 @@ Shipped and live at [https://keyword-tracker-b3d.pages.dev](https://keyword-trac
 - Hovering or focusing a keyword name opens its rank trend for the days on screen. The line draws in, the best rank is marked, and today is a dot. Reduced motion shows the line already drawn.
 - Narrow windows keep the keyword name fixed and give the width to the rank runs. A phone hides the icon rail and the average column.
 - README still and GIF of that table.
-- Unit tests and a CI gate for typecheck, lint, test, and the production build.
+- Unit tests and a CI gate for typecheck, lint, test, the production build, and the cost guard.
 - One demo address, keyword-tracker-b3d.pages.dev, in the README and the page `<head>`. The old denys-keyword-tracker.vercel.app deployment stays up. `vercel.json` still sends keyword-tracker-nine.vercel.app there with a permanent redirect.
 
 ## Known gaps
