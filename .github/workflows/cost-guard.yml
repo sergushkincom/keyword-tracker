@@ -1,0 +1,125 @@
+# Keep this prototype a static site. A pull request fails if the tree grows
+# middleware, a proxy, on-demand rendering, an Edge Open Graph route, or
+# Next.js image optimization that would bill per visit.
+name: cost-guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cost-guard-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: Block paid server features
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scan for paid server features
+        run: |
+          set -eu
+          fail=0
+          note() {
+            echo "$1"
+            fail=1
+          }
+
+          # Skip install output and git metadata. The rest of the tree is fair game.
+          list_files() {
+            find . \( -path ./node_modules -o -path ./dist -o -path ./.git \) -prune -o -type f "$@" -print
+          }
+
+          # middleware.ts / proxy.ts (and the same names with other JS extensions)
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            note "$file runs on every visit. Remove middleware and proxy files."
+          done <<EOF
+          $(list_files \( -name 'middleware.ts' -o -name 'middleware.tsx' -o -name 'middleware.js' -o -name 'middleware.jsx' -o -name 'middleware.mjs' -o -name 'middleware.cjs' -o -name 'proxy.ts' -o -name 'proxy.tsx' -o -name 'proxy.js' -o -name 'proxy.jsx' -o -name 'proxy.mjs' -o -name 'proxy.cjs' \))
+          EOF
+
+          # Edge Open Graph / Twitter image routes
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            note "$file is an Edge image route. Use a static image in public/ instead."
+          done <<EOF
+          $(list_files \( -name 'opengraph-image.ts' -o -name 'opengraph-image.tsx' -o -name 'opengraph-image.js' -o -name 'opengraph-image.jsx' -o -name 'twitter-image.ts' -o -name 'twitter-image.tsx' -o -name 'twitter-image.js' -o -name 'twitter-image.jsx' \))
+          EOF
+
+          scan_source() {
+            pattern=$1
+            message=$2
+            hits=""
+            while IFS= read -r file; do
+              [ -n "$file" ] || continue
+              match=$(grep -nE "$pattern" "$file" || true)
+              if [ -n "$match" ]; then
+                hits="${hits}${file}:
+          ${match}
+          "
+              fi
+            done <<INNER
+          $(list_files \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.mts' -o -name '*.cts' \))
+          INNER
+            if [ -n "$hits" ]; then
+              note "$message"
+              printf '%s' "$hits"
+            fi
+          }
+
+          scan_source 'force-dynamic' 'force-dynamic renders a page on the server for every visit.'
+          scan_source "from ['\"]next/og['\"]|from ['\"]@vercel/og['\"]|ImageResponse" 'An Edge Open Graph route would render an image on each share.'
+          scan_source "runtime[[:space:]]*=[[:space:]]*['\"]edge['\"]" 'The Edge runtime bills per request. Keep routes static.'
+
+          image_hits=""
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            match=$(grep -nE "from ['\"]next/image['\"]|/_next/image" "$file" || true)
+            if [ -n "$match" ]; then
+              image_hits="${image_hits}${file}:
+          ${match}
+          "
+            fi
+          done <<EOF
+          $(list_files \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs' \))
+          EOF
+
+          next_configs=""
+          for cfg in next.config.ts next.config.js next.config.mjs next.config.cjs; do
+            if [ -f "$cfg" ]; then
+              next_configs="$next_configs $cfg"
+            fi
+          done
+
+          unoptimized=0
+          if [ -n "$next_configs" ]; then
+            for cfg in $next_configs; do
+              if grep -Eq "unoptimized:[[:space:]]*true" "$cfg"; then
+                unoptimized=1
+              fi
+            done
+            if [ "$unoptimized" -eq 0 ]; then
+              note "Next.js image optimization is on. Set images.unoptimized to true in next.config."
+            fi
+          fi
+
+          if [ -n "$image_hits" ] && [ "$unoptimized" -eq 0 ]; then
+            note "next/image is unguarded. Turn optimization off, or use a plain img / static file."
+            printf '%s' "$image_hits"
+          fi
+
+          if [ "$fail" -ne 0 ]; then
+            echo "Cost guard failed. This site has to stay a static export."
+            exit 1
+          fi
+
+          echo "Cost guard passed. No middleware, proxy, force-dynamic SSR, Edge OG route, or unguarded image optimization."

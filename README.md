@@ -140,7 +140,9 @@ npm run build
 rank bands, the time windows, the rank roll, arrow-key movement, the
 rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint.
 CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the
-production build.
+production build. A separate cost-guard check fails the pull request if
+middleware, a proxy, on-demand rendering, an Edge Open Graph route, or
+unguarded image optimization shows up.
 
 ## Built with
 
@@ -154,7 +156,7 @@ production build.
 MIT licensed. Copyright (c) 2026 sergushkin.com. See [LICENSE](./LICENSE).
 
 The footer of the app reads "MIT licensed · Clickable prototype" and credits
-[Denys Sergushkin](https://sergushkin.com).
+[Denys Sergushkin](https://sergushkin.dev).
 
 ## Live demo
 
