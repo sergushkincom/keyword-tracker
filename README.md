@@ -109,6 +109,12 @@ seeded events and the light theme, and opens the period from the address, or
 the three-week window when that value is missing or invalid. Nothing else is
 stored, and there is no server.
 
+## Export
+
+Export downloads a CSV of the keyword rows and days on screen: the name filter and
+the period both apply, newest day first. The events and the rows inside a keyword
+are not in the file.
+
 ## On screen only
 
 These are visible and do not change the keywords, the ranks, or the events:
@@ -117,7 +123,7 @@ These are visible and do not change the keywords, the ranks, or the events:
 - The product and location fields
 - Position type, which only updates its own label (Organic, Sponsored, or Side-by-side)
 - The D / W marks. D is shown highlighted. Neither letter is a button.
-- Export and Fullscreen
+- Fullscreen
 - Add → New keyword, which only closes the menu
 - The icon rail, the bell, US · USD, and the avatar
 - Create list, Add to favourites, and Delete on the selection bar

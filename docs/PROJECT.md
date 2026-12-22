@@ -79,7 +79,7 @@ Shipped and live at [https://keyword-tracker-b3d.pages.dev](https://keyword-trac
 
 ## Known gaps
 
-These controls are visible and do not change the keywords, the ranks, or the events: the top-bar Search field, the product and location fields, position type, the D and W marks, export, fullscreen, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect. Search keywords does filter the rows.
+These controls are visible and do not change the keywords, the ranks, or the events: the top-bar Search field, the product and location fields, position type, the D and W marks, fullscreen, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect. Search keywords does filter the rows, and Export downloads the rows and days on screen as CSV.
 
 ## Rules
 

@@ -11,9 +11,11 @@ type TableToolbarProps = {
   query: string
   onQueryChange: (query: string) => void
   searchRef: RefObject<HTMLInputElement | null>
+  canExport: boolean
+  onExport: () => void
 }
 
-export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, searchRef }: TableToolbarProps) {
+export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, searchRef, canExport, onExport }: TableToolbarProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState<PositionType>('Organic')
   const [positionOpen, setPositionOpen] = useState(false)
@@ -98,7 +100,14 @@ export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, sea
         ) : null}
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary" aria-label="Export">
+        <button
+          type="button"
+          className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary enabled:hover:bg-bg-primary-hover disabled:opacity-50"
+          aria-label="Export CSV"
+          title="Export the rows and days on screen as CSV"
+          disabled={!canExport}
+          onClick={onExport}
+        >
           <Download size={16} strokeWidth={iconStroke} />
         </button>
         <button type="button" className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary" aria-label="Fullscreen">
