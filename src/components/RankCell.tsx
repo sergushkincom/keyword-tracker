@@ -3,6 +3,7 @@ import { rankColor, rankText } from '../lib/rankColor.ts'
 import { COLUMN_WASH, washFrame, type Span } from '../lib/highlight.ts'
 import { displaySpan, type DayColumn } from '../lib/dates.ts'
 import { formatSeriesValue, seriesRunLabel } from '../lib/rankLabel.ts'
+import { jumpOntoRun, jumpPhrase } from '../lib/rankJump.ts'
 import { formatRollBody } from '../lib/roll.ts'
 import type { Run } from '../lib/runs.ts'
 import { cn } from '../lib/cn.ts'
@@ -54,7 +55,7 @@ export function SeriesCells({
 }: SeriesCellsProps) {
   return (
     <>
-      {runs.map((run) => {
+      {runs.map((run, runIndex) => {
         const collapse =
           run.length === 1 && run.startIndex === collapseLeft
             ? 'left'
@@ -64,9 +65,10 @@ export function SeriesCells({
         const fill =
           run.value === null ? 'hatch' : colorize ? rankColor(run.value) : 'bg-bg-secondary text-fg-primary'
         const { startIso, endIso } = displaySpan(run.startIndex, run.length, displayAxis)
+        const jump = colorize && !skip ? jumpOntoRun(runs, runIndex) : null
         const label = seriesRunLabel(
           { value: run.value, length: run.length, startIso, endIso },
-          { kind: colorize ? 'rank' : 'value', suffix },
+          { kind: colorize ? 'rank' : 'value', suffix, jump: jump ? jumpPhrase(jump.places) : undefined },
         )
         const body = run.value === null ? '' : formatSeriesValue(run.value)
         const source = run.value === null ? null : (rollFrom?.(run) ?? null)
@@ -90,6 +92,19 @@ export function SeriesCells({
               <span className="sr-only">{label}</span>
               <div aria-hidden="true" className={cn('absolute inset-1 rounded-chip', fill, animate && 'rise-in')} />
               <Wash startIndex={run.startIndex} length={run.length} span={span} />
+              {jump ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute top-0.5 right-0.5 z-[3] flex h-3.5 min-w-3.5 items-center justify-center rounded-[2px] px-px text-[9px] leading-none',
+                    jump.places > 0
+                      ? 'bg-bg-success-tertiary text-fg-success-primary'
+                      : 'bg-bg-error-tertiary text-fg-error-primary',
+                  )}
+                >
+                  {jump.places > 0 ? '▲' : '▼'}
+                </span>
+              ) : null}
               <div
                 aria-hidden="true"
                 className={cn(

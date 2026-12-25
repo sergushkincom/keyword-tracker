@@ -95,4 +95,11 @@ describe('emptyKeywordMessage', () => {
     assert.equal(emptyKeywordMessage('zzz'), 'No keyword matches "zzz"')
     assert.equal(emptyKeywordMessage('  serum  '), 'No keyword matches "serum"')
   })
+
+  it('names the changed-only empty state', () => {
+    assert.equal(emptyKeywordMessage(''), 'No keyword matches ""')
+    assert.equal(emptyKeywordMessage('', true), 'No keyword changed in this period')
+    assert.equal(emptyKeywordMessage('serum', true, true), 'No changed keyword matches "serum"')
+    assert.equal(emptyKeywordMessage('zzz', true, false), 'No keyword matches "zzz"')
+  })
 })

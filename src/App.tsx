@@ -10,6 +10,7 @@ import { TopBar } from './components/TopBar.tsx'
 import { TrackerTable } from './components/TrackerTable.tsx'
 import { KEYWORDS } from './data/keywords.ts'
 import { filterKeywordsByName } from './lib/keywordFilter.ts'
+import { filterChangedKeywords } from './lib/rankJump.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
 import { axisForDays, displayAxisFor, periodById, periodFromSearch, type PeriodId } from './lib/dates.ts'
 import type { Span } from './lib/highlight.ts'
@@ -26,9 +27,11 @@ export default function App() {
   const [enteredId, setEnteredId] = useState<string | null>(null)
   const [periodId, setPeriodId] = useState<PeriodId>(() => periodFromSearch(window.location.search))
   const [keywordQuery, setKeywordQuery] = useState('')
+  const [onlyChanged, setOnlyChanged] = useState(false)
   const keywordSearchRef = useRef<HTMLInputElement>(null)
-  const keywords = filterKeywordsByName(KEYWORDS, keywordQuery)
   const displayAxis = displayAxisFor(axisForDays(periodById(periodId).days))
+  const namedKeywords = filterKeywordsByName(KEYWORDS, keywordQuery)
+  const keywords = onlyChanged ? filterChangedKeywords(namedKeywords, displayAxis.length) : namedKeywords
   const drawerOpenRef = useRef(false)
   drawerOpenRef.current = drawerOpen
 
@@ -101,6 +104,7 @@ export default function App() {
 
   function clearKeywordFilter() {
     setKeywordQuery('')
+    setOnlyChanged(false)
     keywordSearchRef.current?.focus()
   }
 
@@ -137,6 +141,8 @@ export default function App() {
               query={keywordQuery}
               onQueryChange={setKeywordQuery}
               searchRef={keywordSearchRef}
+              onlyChanged={onlyChanged}
+              onOnlyChangedChange={setOnlyChanged}
             />
             <p id="keyword-count" className="sr-only" aria-live="polite" aria-atomic="true">
               {keywords.length === 1 ? '1 keyword' : `${keywords.length} keywords`}
@@ -144,6 +150,8 @@ export default function App() {
             <TrackerTable
               keywords={keywords}
               query={keywordQuery}
+              onlyChanged={onlyChanged}
+              searchMatched={namedKeywords.length > 0}
               onClearFilter={clearKeywordFilter}
               events={events}
               displayAxis={displayAxis}

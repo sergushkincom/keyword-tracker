@@ -73,9 +73,12 @@ the constant selects.
 
 A merged rank cell's accessible name is the rank, the dates, and the length
 when the run is longer than a day, for example "Rank 3, 12–15 September, 4
-days". A missing rank reads "No rank" plus the dates. An event bar reads the event
-name and the span. Hovering the bar shows the name and the date range, and the
-label is drawn on the bar when the span is wide enough to fit it.
+days". A missing rank reads "No rank" plus the dates. When that cell moved
+three places or more from the previous ranked day, a small ▲ or ▼ sits on the
+cell and the accessible name ends with the move, for example "up 5 places".
+An event bar reads the event name and the span. Hovering the bar shows the name
+and the date range, and the label is drawn on the bar when the span is wide
+enough to fit it.
 
 Hovering or focusing a keyword name opens a small chart of that keyword's
 ranks for the days on screen. Older days are on the left. A lower rank sits
@@ -94,6 +97,7 @@ this visit.
 | ------- | ------------ |
 | Date field | Switches the window: Last 7d, Last 2w, or Last 3w. The day columns ease in and out. Merged runs, averages, event bars, and the legend timeframe follow that window. The rows for the biggest gain and the biggest drop highlight for a moment. |
 | Search keywords | Filters the keyword rows by name. Case does not matter. The matched letters are marked, and the count rolls. No match keeps the table height and offers Clear filter. Clearing the field shows all ten. Global events stay. |
+| Only changed | Keeps keywords whose rank moved on the days in the open window. Works with Search keywords and the date field. Clear filter turns it off. |
 | Keyword name | Hover or focus opens that keyword's rank trend for the days on screen. |
 | Keyword checkbox | Selects that row. A bar then shows the count, Select all, and Deselect all. |
 | Global events / Keywords | Collapses that group. Both start open. |
@@ -138,7 +142,7 @@ npm run build
 
 `npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six
 rank bands, the time windows, the rank roll, arrow-key movement, the
-rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint.
+rank-change summary, the keyword rank trend, and rank jumps). `npm run lint` runs oxlint.
 CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the
 production build. A separate cost-guard check fails the pull request if
 middleware, a proxy, on-demand rendering, an Edge Open Graph route, or

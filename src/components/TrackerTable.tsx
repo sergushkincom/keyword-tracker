@@ -28,6 +28,8 @@ function initialTableWidth(): number {
 type TrackerTableProps = {
   keywords: readonly Keyword[]
   query: string
+  onlyChanged: boolean
+  searchMatched: boolean
   onClearFilter: () => void
   events: TrackerEvent[]
   displayAxis: readonly DayColumn[]
@@ -67,6 +69,8 @@ function legendBackground(span: Span | null, origin: number): CSSProperties | un
 export function TrackerTable({
   keywords,
   query,
+  onlyChanged,
+  searchMatched,
   onClearFilter,
   events,
   displayAxis,
@@ -329,6 +333,8 @@ export function TrackerTable({
           {keywordsOpen && keywords.length === 0 ? (
             <EmptyFilter
               query={query}
+              onlyChanged={onlyChanged}
+              searchMatched={searchMatched}
               height={keywordBodyHeight}
               viewportWidth={viewportWidth}
               colSpan={lead + DISPLAY_AXIS.length}
@@ -430,19 +436,23 @@ function GroupHeader({
 
 function EmptyFilter({
   query,
+  onlyChanged,
+  searchMatched,
   height,
   viewportWidth,
   colSpan,
   onClear,
 }: {
   query: string
+  onlyChanged: boolean
+  searchMatched: boolean
   height: number
   viewportWidth: number
   colSpan: number
   onClear: () => void
 }) {
   const roomy = height >= ROOMY_EMPTY_HEIGHT
-  const message = emptyKeywordMessage(query)
+  const message = emptyKeywordMessage(query, onlyChanged, searchMatched)
   return (
     <tr data-keyword-empty="">
       <td
