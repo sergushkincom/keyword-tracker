@@ -17,7 +17,7 @@ const LINKS: Array<{ label: string; href: string; icon: ReactNode }> = [
   { label: 'README', href: `${REPO}#readme`, icon: <BookOpen aria-hidden size={14} /> },
 ]
 const link =
-  'flex items-center rounded-chip underline-offset-2 hover:text-fg-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring-primary'
+  "relative after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-[''] flex items-center rounded-chip underline-offset-2 hover:text-fg-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring-primary"
 
 /** Who made this and where the code is. One thin row under the app, never over it. */
 export function SiteFooter() {

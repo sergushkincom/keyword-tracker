@@ -76,6 +76,8 @@ Shipped and live at [https://keywords.sergushkin.dev](https://keywords.sergushki
 - README still and GIF of that table.
 - Unit tests and a CI gate for typecheck, lint, test, the production build, and the cost guard.
 - One demo address, keywords.sergushkin.dev, in the README and the page `<head>`. The old denys-keyword-tracker.vercel.app deployment stays up. `vercel.json` still sends keyword-tracker-nine.vercel.app to the live site with a permanent redirect.
+- Row checkboxes, the expand arrow and the footer links have a tap area of at least 24px. They look the same.
+- The Position legend stays inside the table edge.
 
 ## Known gaps
 
