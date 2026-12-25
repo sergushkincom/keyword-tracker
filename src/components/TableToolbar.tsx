@@ -11,9 +11,19 @@ type TableToolbarProps = {
   query: string
   onQueryChange: (query: string) => void
   searchRef: RefObject<HTMLInputElement | null>
+  onlyChanged: boolean
+  onOnlyChangedChange: (onlyChanged: boolean) => void
 }
 
-export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, searchRef }: TableToolbarProps) {
+export function TableToolbar({
+  drawerOpen,
+  onNewEvent,
+  query,
+  onQueryChange,
+  searchRef,
+  onlyChanged,
+  onOnlyChangedChange,
+}: TableToolbarProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState<PositionType>('Organic')
   const [positionOpen, setPositionOpen] = useState(false)
@@ -58,6 +68,19 @@ export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, sea
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
       />
+      <button
+        type="button"
+        aria-pressed={onlyChanged}
+        className={cn(
+          'flex h-8 shrink-0 items-center whitespace-nowrap rounded-control border px-2',
+          onlyChanged
+            ? 'border-border-brand-primary bg-bg-brand-tertiary text-fg-brand-primary'
+            : 'border-border-input bg-bg-input text-fg-primary hover:bg-bg-primary-hover',
+        )}
+        onClick={() => onOnlyChangedChange(!onlyChanged)}
+      >
+        Only changed
+      </button>
       <div className="flex h-8 overflow-hidden rounded-control border border-border-input" role="group" aria-label="Granularity">
         <span className="flex items-center bg-bg-brand-tertiary px-2 text-fg-brand-primary">D</span>
         <span className="flex items-center px-2 text-fg-secondary">W</span>

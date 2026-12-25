@@ -101,6 +101,7 @@ export type SeriesLabelInput = {
 export type SeriesLabelOptions = {
   kind?: 'rank' | 'value'
   suffix?: string
+  jump?: string
 }
 
 /**
@@ -115,7 +116,8 @@ export function seriesRunLabel(run: SeriesLabelInput, options: SeriesLabelOption
     return `${missing}, ${when}`
   }
   const shown = formatSeriesValue(run.value, options.suffix)
-  if (kind === 'rank') return `Rank ${shown}, ${when}`
+  const jump = options.jump ? `, ${options.jump}` : ''
+  if (kind === 'rank') return `Rank ${shown}, ${when}${jump}`
   return `${shown}, ${when}`
 }
 

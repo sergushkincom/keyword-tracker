@@ -28,6 +28,9 @@ export function keywordNameParts(name: string, query: string): KeywordNamePart[]
   return parts.length > 0 ? parts : [{ text: name, match: false }]
 }
 
-export function emptyKeywordMessage(query: string): string {
-  return `No keyword matches "${query.trim()}"`
+export function emptyKeywordMessage(query: string, onlyChanged = false, searchMatched = false): string {
+  const trimmed = query.trim()
+  if (onlyChanged && searchMatched && trimmed) return `No changed keyword matches "${trimmed}"`
+  if (onlyChanged && !trimmed) return 'No keyword changed in this period'
+  return `No keyword matches "${trimmed}"`
 }
