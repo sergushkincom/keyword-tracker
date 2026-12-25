@@ -299,7 +299,7 @@ export function TrackerTable({
               style={legendBackground(span, origin)}
             >
               <div className="day-fill">
-                <div className="sticky left-0 flex justify-end" style={{ width: viewportWidth || undefined }}>
+                <div className="sticky left-0 flex justify-end" style={{ width: viewportWidth ? viewportWidth - 8 : undefined }}>
                   <Legend days={displayAxis.length} />
                 </div>
               </div>
