@@ -11,6 +11,8 @@ type TableToolbarProps = {
   query: string
   onQueryChange: (query: string) => void
   searchRef: RefObject<HTMLInputElement | null>
+  canExport: boolean
+  onExport: () => void
   tableOnly: boolean
   onToggleTableOnly: () => void
 }
@@ -21,6 +23,8 @@ export function TableToolbar({
   query,
   onQueryChange,
   searchRef,
+  canExport,
+  onExport,
   tableOnly,
   onToggleTableOnly,
 }: TableToolbarProps) {
@@ -108,7 +112,14 @@ export function TableToolbar({
         ) : null}
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary" aria-label="Export">
+        <button
+          type="button"
+          className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary enabled:hover:bg-bg-primary-hover disabled:opacity-50"
+          aria-label="Export CSV"
+          title="Export the rows and days on screen as CSV"
+          disabled={!canExport}
+          onClick={onExport}
+        >
           <Download size={16} strokeWidth={iconStroke} />
         </button>
         <button

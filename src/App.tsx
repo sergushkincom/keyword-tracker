@@ -9,6 +9,7 @@ import { TableToolbar } from './components/TableToolbar.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { TrackerTable } from './components/TrackerTable.tsx'
 import { KEYWORDS } from './data/keywords.ts'
+import { csvFileName, downloadCsv, keywordsCsv } from './lib/exportCsv.ts'
 import { filterKeywordsByName } from './lib/keywordFilter.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
 import { axisForDays, displayAxisFor, periodById, periodFromSearch, type PeriodId } from './lib/dates.ts'
@@ -144,6 +145,8 @@ export default function App() {
               query={keywordQuery}
               onQueryChange={setKeywordQuery}
               searchRef={keywordSearchRef}
+              canExport={keywords.length > 0}
+              onExport={() => downloadCsv(keywordsCsv(keywords, displayAxis), csvFileName(displayAxis))}
               tableOnly={tableOnly}
               onToggleTableOnly={() => setTableOnly((current) => !current)}
             />

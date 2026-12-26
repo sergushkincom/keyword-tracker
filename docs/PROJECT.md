@@ -83,7 +83,7 @@ Shipped and live at [https://keywords.sergushkin.dev](https://keywords.sergushki
 
 Fullscreen in the table toolbar hides the icon rail, the top bar, the product card, and the footer, so the table gets the whole window. The period, the search, and the selection stay as they were. Press it again, or Escape, to come back. Escape closes an open menu or the drawer first.
 
-These controls are visible and do not change the keywords, the ranks, or the events: the top-bar Search field, the product and location fields, position type, the D and W marks, export, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect. Search keywords does filter the rows.
+These controls are visible and do not change the keywords, the ranks, or the events: the top-bar Search field, the product and location fields, position type, the D and W marks, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect. Search keywords does filter the rows, and Export downloads the rows and days on screen as CSV.
 
 ## Rules
 
