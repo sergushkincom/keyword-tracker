@@ -39,10 +39,12 @@ The seed is ten keywords in `src/data/keywords.ts` and two events in
 there are more. Average rank is the mean of the days in the current window
 that have a rank, to one decimal, or an em dash when every day is empty.
 
-The Position legend runs from 1 to 100+. Hovering it opens a popup titled
-"Definition: Amazon position", with ticks at 1, 5, 15, 40, 70, and 100+. The
-two paragraphs under that title are placeholder text. The timeframe line
-follows the date field: "Timeframe: 1 week", "2 weeks", or "3 weeks".
+The Position legend runs from 1 to 100+. Hovering it, tapping it, or
+pressing Enter on it opens a popup titled "Definition: Amazon position", with
+ticks at 1, 5, 15, 40, 70, and 100+. It says that a lower number is better,
+what 100+ means, and what a hatched cell means. Escape, or a tap elsewhere,
+closes it. The timeframe line follows the date field: "Timeframe: 1 week",
+"2 weeks", or "3 weeks".
 
 Design case study: [Dribbble — Keyword Tracker](https://dribbble.com/shots/27680234-Design-Case-Study-4-Keyword-Tracker).
 
