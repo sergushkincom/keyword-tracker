@@ -103,7 +103,8 @@ this visit.
 | Add → New event, or `E` | Opens the New event drawer. `E` does nothing while focus is in a field. |
 | Day headers, while the drawer is open | Drag to set the date range. The drawer shows the range, or "Select on the timeline" before that. |
 | Create | Needs a name and a range. An empty label uses the name. Colors are purple, azure, amber, teal, and rose. The new event is added at the top of the list. |
-| Escape | Closes the drawer and clears the highlighted days. |
+| Fullscreen | Hides the icon rail, the top bar, the product card, and the footer, so the table gets the whole window. Press it again, or Escape, to come back. |
+| Escape | Closes the drawer and clears the highlighted days. With nothing open, leaves fullscreen. |
 
 A new event and the theme live in memory for this visit. The period lives in
 the address (`?period=7d`, `14d`, or `21d`). Reloading brings back the two
@@ -119,7 +120,7 @@ These are visible and do not change the keywords, the ranks, or the events:
 - The product and location fields
 - Position type, which only updates its own label (Organic, Sponsored, or Side-by-side)
 - The D / W marks. D is shown highlighted. Neither letter is a button.
-- Export and Fullscreen
+- Export
 - Add → New keyword, which only closes the menu
 - The icon rail, the bell, US · USD, and the avatar
 - Create list, Add to favourites, and Delete on the selection bar
