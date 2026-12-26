@@ -1,6 +1,6 @@
 # Keyword Tracker — project passport
 
-Keyword Tracker is a clickable front-end prototype of a keyword rank tracker, live at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev).
+Keyword Tracker is a clickable front-end prototype of a keyword rank tracker, live at [https://keywords.sergushkin.dev](https://keywords.sergushkin.dev).
 
 **One-line promise:** the table is the chart. Days that share a rank join into one cell, so a flat run reads as a wide block and a jumpy run reads as a row of narrow cells.
 
@@ -58,11 +58,11 @@ npm run build
 
 `npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, the rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build. A separate cost-guard workflow fails the pull request if middleware, a proxy, on-demand rendering, an Edge Open Graph route, or unguarded image optimization appears.
 
-Hosting is Cloudflare Pages at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev). Static export only: build command `npm run build`, output directory `dist`. No server code, no `functions/` directory, and no `_worker.js`. The page sets no frame-blocking header, so it can sit in an iframe. The old [https://denys-keyword-tracker.vercel.app](https://denys-keyword-tracker.vercel.app) deployment stays up for now.
+Hosting is Cloudflare Pages at [https://keywords.sergushkin.dev](https://keywords.sergushkin.dev). Static export only: build command `npm run build`, output directory `dist`. No server code, no `functions/` directory, and no `_worker.js`. The page sets no frame-blocking header, so it can sit in an iframe. The old [https://denys-keyword-tracker.vercel.app](https://denys-keyword-tracker.vercel.app) deployment stays up for now.
 
 ## Status
 
-Shipped and live at [https://keyword-tracker-b3d.pages.dev](https://keyword-tracker-b3d.pages.dev):
+Shipped and live at [https://keywords.sergushkin.dev](https://keywords.sergushkin.dev):
 
 - The merged-cell rank table, event bars, and the new-event drawer.
 - Light and dark for this visit.
@@ -75,11 +75,15 @@ Shipped and live at [https://keyword-tracker-b3d.pages.dev](https://keyword-trac
 - Narrow windows keep the keyword name fixed and give the width to the rank runs. A phone hides the icon rail and the average column.
 - README still and GIF of that table.
 - Unit tests and a CI gate for typecheck, lint, test, the production build, and the cost guard.
-- One demo address, keyword-tracker-b3d.pages.dev, in the README and the page `<head>`. The old denys-keyword-tracker.vercel.app deployment stays up. `vercel.json` still sends keyword-tracker-nine.vercel.app there with a permanent redirect.
+- One demo address, keywords.sergushkin.dev, in the README and the page `<head>`. The old denys-keyword-tracker.vercel.app deployment stays up. `vercel.json` still sends keyword-tracker-nine.vercel.app to the live site with a permanent redirect.
+- Row checkboxes, the expand arrow and the footer links have a tap area of at least 24px. They look the same.
+- The Position legend stays inside the table edge.
 
 ## Known gaps
 
-These controls are visible and do not change the keywords, the ranks, or the events: the top-bar Search field, the product and location fields, position type, the D and W marks, fullscreen, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect. Search keywords does filter the rows, and Export downloads the rows and days on screen as CSV.
+Fullscreen in the table toolbar hides the icon rail, the top bar, the product card, and the footer, so the table gets the whole window. The period, the search, and the selection stay as they were. Press it again, or Escape, to come back. Escape closes an open menu or the drawer first.
+
+These controls are visible and do not change the keywords, the ranks, or the events: the top-bar Search field, the product and location fields, position type, the D and W marks, Add → New keyword, the icon rail, and the selection-bar actions other than select and deselect. Search keywords does filter the rows, and Export downloads the rows and days on screen as CSV.
 
 ## Rules
 

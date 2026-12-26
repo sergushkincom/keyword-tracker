@@ -21,6 +21,7 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeName>('light')
   const [events, setEvents] = useState<TrackerEvent[]>(SEEDED_EVENTS)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [tableOnly, setTableOnly] = useState(false)
   const [drawerKey, setDrawerKey] = useState(0)
   const [span, setSpan] = useState<Span | null>(null)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
@@ -60,6 +61,10 @@ export default function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // One Escape, one step back: an open menu or drawer closes before the table leaves fullscreen.
+        // Expanded groups and rows inside the table are not menus, so they do not count.
+        const menuOpen = document.querySelector('[aria-expanded="true"]:not(table *)') !== null
+        if (!drawerOpenRef.current && !menuOpen) setTableOnly(false)
         setDrawerOpen(false)
         setSpan(null)
         return
@@ -117,9 +122,11 @@ export default function App() {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-bg-body text-fg-primary">
       <div className="flex min-h-0 flex-1">
-        <IconRail />
+        {tableOnly ? null : <IconRail />}
         <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar theme={theme} onToggleTheme={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))} />
+          {tableOnly ? null : (
+            <TopBar theme={theme} onToggleTheme={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))} />
+          )}
           <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-2 py-2">
             <FilterRow
               periodId={periodId}
@@ -131,7 +138,7 @@ export default function App() {
                 window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
               }}
             />
-            <ProductCard />
+            {tableOnly ? null : <ProductCard />}
             <TableToolbar
               drawerOpen={drawerOpen}
               onNewEvent={openDrawer}
@@ -140,6 +147,8 @@ export default function App() {
               searchRef={keywordSearchRef}
               canExport={keywords.length > 0}
               onExport={() => downloadCsv(keywordsCsv(keywords, displayAxis), csvFileName(displayAxis))}
+              tableOnly={tableOnly}
+              onToggleTableOnly={() => setTableOnly((current) => !current)}
             />
             <p id="keyword-count" className="sr-only" aria-live="polite" aria-atomic="true">
               {keywords.length === 1 ? '1 keyword' : `${keywords.length} keywords`}
@@ -161,7 +170,7 @@ export default function App() {
           </main>
         </div>
       </div>
-      <SiteFooter />
+      {tableOnly ? null : <SiteFooter />}
       {drawerOpen ? (
         <NewEventDrawer key={drawerKey} span={span} displayAxis={displayAxis} onClose={closeDrawer} onCreate={createEvent} />
       ) : null}

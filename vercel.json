@@ -4,7 +4,7 @@
     {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "keyword-tracker-nine.vercel.app" }],
-      "destination": "https://denys-keyword-tracker.vercel.app/:path*",
+      "destination": "https://keywords.sergushkin.dev/:path*",
       "permanent": true
     }
   ]
