@@ -8,6 +8,7 @@ type PositionType = (typeof POSITIONS)[number]
 type TableToolbarProps = {
   drawerOpen: boolean
   onNewEvent: () => void
+  onNewKeyword: () => void
   query: string
   onQueryChange: (query: string) => void
   searchRef: RefObject<HTMLInputElement | null>
@@ -18,6 +19,7 @@ type TableToolbarProps = {
 export function TableToolbar({
   drawerOpen,
   onNewEvent,
+  onNewKeyword,
   query,
   onQueryChange,
   searchRef,
@@ -147,7 +149,14 @@ export function TableToolbar({
               >
                 New event
               </button>
-              <button type="button" className="block w-full px-2 py-1 text-left hover:bg-bg-primary-hover" onClick={() => setAddOpen(false)}>
+              <button
+                type="button"
+                className="block w-full px-2 py-1 text-left hover:bg-bg-primary-hover"
+                onClick={() => {
+                  setAddOpen(false)
+                  onNewKeyword()
+                }}
+              >
                 New keyword
               </button>
             </div>

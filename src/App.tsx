@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { FilterRow } from './components/FilterRow.tsx'
 import { IconRail } from './components/IconRail.tsx'
 import { NewEventDrawer } from './components/NewEventDrawer.tsx'
+import { NewKeywordDrawer } from './components/NewKeywordDrawer.tsx'
 import { ProductCard } from './components/ProductCard.tsx'
 import { SelectionBar } from './components/SelectionBar.tsx'
 import { SiteFooter } from './components/SiteFooter.tsx'
 import { TableToolbar } from './components/TableToolbar.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { TrackerTable } from './components/TrackerTable.tsx'
-import { KEYWORDS } from './data/keywords.ts'
+import { KEYWORDS, type Keyword } from './data/keywords.ts'
+import { createKeyword } from './lib/newKeyword.ts'
 import { filterKeywordsByName } from './lib/keywordFilter.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
 import { axisForDays, displayAxisFor, periodById, periodFromSearch, type PeriodId } from './lib/dates.ts'
@@ -28,10 +30,15 @@ export default function App() {
   const [periodId, setPeriodId] = useState<PeriodId>(() => periodFromSearch(window.location.search))
   const [keywordQuery, setKeywordQuery] = useState('')
   const keywordSearchRef = useRef<HTMLInputElement>(null)
-  const keywords = filterKeywordsByName(KEYWORDS, keywordQuery)
+  const [addedKeywords, setAddedKeywords] = useState<Keyword[]>([])
+  const [keywordDrawerOpen, setKeywordDrawerOpen] = useState(false)
+  const allKeywords = [...addedKeywords, ...KEYWORDS]
+  const keywords = filterKeywordsByName(allKeywords, keywordQuery)
   const displayAxis = displayAxisFor(axisForDays(periodById(periodId).days))
   const drawerOpenRef = useRef(false)
   drawerOpenRef.current = drawerOpen
+  const keywordDrawerOpenRef = useRef(false)
+  keywordDrawerOpenRef.current = keywordDrawerOpen
 
   useEffect(() => {
     if (theme === 'dark') document.documentElement.dataset.theme = 'dark'
@@ -63,8 +70,9 @@ export default function App() {
         // One Escape, one step back: an open menu or drawer closes before the table leaves fullscreen.
         // Expanded groups and rows inside the table are not menus, so they do not count.
         const menuOpen = document.querySelector('[aria-expanded="true"]:not(table *)') !== null
-        if (!drawerOpenRef.current && !menuOpen) setTableOnly(false)
+        if (!drawerOpenRef.current && !keywordDrawerOpenRef.current && !menuOpen) setTableOnly(false)
         setDrawerOpen(false)
+        setKeywordDrawerOpen(false)
         setSpan(null)
         return
       }
@@ -79,6 +87,7 @@ export default function App() {
         setDrawerKey((key) => key + 1)
         setSpan(null)
       }
+      setKeywordDrawerOpen(false)
       setDrawerOpen(true)
     }
     window.addEventListener('keydown', onKey)
@@ -88,7 +97,20 @@ export default function App() {
   function openDrawer() {
     setDrawerKey((key) => key + 1)
     setSpan(null)
+    setKeywordDrawerOpen(false)
     setDrawerOpen(true)
+  }
+
+  function openKeywordDrawer() {
+    closeDrawer()
+    setKeywordDrawerOpen(true)
+  }
+
+  function addKeyword(name: string, labels: string[]) {
+    setAddedKeywords((current) => [createKeyword(name, labels), ...current])
+    // A search that does not match would hide the row that was just added.
+    setKeywordQuery('')
+    setKeywordDrawerOpen(false)
   }
 
   function closeDrawer() {
@@ -141,6 +163,7 @@ export default function App() {
             <TableToolbar
               drawerOpen={drawerOpen}
               onNewEvent={openDrawer}
+              onNewKeyword={openKeywordDrawer}
               query={keywordQuery}
               onQueryChange={setKeywordQuery}
               searchRef={keywordSearchRef}
@@ -170,6 +193,9 @@ export default function App() {
       {tableOnly ? null : <SiteFooter />}
       {drawerOpen ? (
         <NewEventDrawer key={drawerKey} span={span} displayAxis={displayAxis} onClose={closeDrawer} onCreate={createEvent} />
+      ) : null}
+      {keywordDrawerOpen ? (
+        <NewKeywordDrawer keywords={allKeywords} onClose={() => setKeywordDrawerOpen(false)} onCreate={addKeyword} />
       ) : null}
       <SelectionBar
         count={selected.size}
