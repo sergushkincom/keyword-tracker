@@ -122,7 +122,7 @@ export function KeywordRow({
               aria-checked={selected}
               aria-label={`Select ${keyword.name}`}
               className={cn(
-                'flex h-4 w-4 items-center justify-center rounded-chip border',
+                "relative flex h-4 w-4 items-center justify-center rounded-chip border after:absolute after:-inset-2.5 after:content-['']",
                 selected ? 'border-border-brand-primary bg-bg-brand-primary text-fg-on-brand' : 'border-border-input bg-bg-input',
               )}
               onClick={() => onToggleSelected(keyword.id)}
@@ -150,7 +150,7 @@ export function KeywordRow({
             {expandable ? (
               <button
                 type="button"
-                className="flex h-4 w-4 items-center justify-center text-fg-tertiary"
+                className="relative flex h-4 w-4 items-center justify-center text-fg-tertiary after:absolute after:-inset-2 after:content-['']"
                 aria-expanded={expanded}
                 aria-label={`${expanded ? 'Collapse' : 'Expand'} ${keyword.name}`}
                 aria-describedby={`${keyword.id}-trend`}

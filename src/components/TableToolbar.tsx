@@ -1,4 +1,4 @@
-import { ChevronDown, Download, Maximize2 } from 'lucide-react'
+import { ChevronDown, Download, Maximize2, Minimize2 } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { cn, iconStroke } from '../lib/cn.ts'
 
@@ -8,14 +8,28 @@ type PositionType = (typeof POSITIONS)[number]
 type TableToolbarProps = {
   drawerOpen: boolean
   onNewEvent: () => void
+  onNewKeyword: () => void
   query: string
   onQueryChange: (query: string) => void
   searchRef: RefObject<HTMLInputElement | null>
   canExport: boolean
   onExport: () => void
+  tableOnly: boolean
+  onToggleTableOnly: () => void
 }
 
-export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, searchRef, canExport, onExport }: TableToolbarProps) {
+export function TableToolbar({
+  drawerOpen,
+  onNewEvent,
+  onNewKeyword,
+  query,
+  onQueryChange,
+  searchRef,
+  canExport,
+  onExport,
+  tableOnly,
+  onToggleTableOnly,
+}: TableToolbarProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState<PositionType>('Organic')
   const [positionOpen, setPositionOpen] = useState(false)
@@ -110,8 +124,15 @@ export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, sea
         >
           <Download size={16} strokeWidth={iconStroke} />
         </button>
-        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary" aria-label="Fullscreen">
-          <Maximize2 size={16} strokeWidth={iconStroke} />
+        <button
+          type="button"
+          className="flex h-8 w-8 items-center justify-center rounded-control border border-border-input text-fg-secondary"
+          aria-label="Fullscreen"
+          aria-pressed={tableOnly}
+          title={tableOnly ? 'Leave fullscreen (Esc)' : 'Fullscreen'}
+          onClick={onToggleTableOnly}
+        >
+          {tableOnly ? <Minimize2 size={16} strokeWidth={iconStroke} /> : <Maximize2 size={16} strokeWidth={iconStroke} />}
         </button>
         <div className="relative">
           <button
@@ -139,7 +160,14 @@ export function TableToolbar({ drawerOpen, onNewEvent, query, onQueryChange, sea
               >
                 New event
               </button>
-              <button type="button" className="block w-full px-2 py-1 text-left hover:bg-bg-primary-hover" onClick={() => setAddOpen(false)}>
+              <button
+                type="button"
+                className="block w-full px-2 py-1 text-left hover:bg-bg-primary-hover"
+                onClick={() => {
+                  setAddOpen(false)
+                  onNewKeyword()
+                }}
+              >
                 New keyword
               </button>
             </div>

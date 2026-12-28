@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { FilterRow } from './components/FilterRow.tsx'
 import { IconRail } from './components/IconRail.tsx'
 import { NewEventDrawer } from './components/NewEventDrawer.tsx'
+import { NewKeywordDrawer } from './components/NewKeywordDrawer.tsx'
 import { ProductCard } from './components/ProductCard.tsx'
 import { SelectionBar } from './components/SelectionBar.tsx'
 import { SiteFooter } from './components/SiteFooter.tsx'
 import { TableToolbar } from './components/TableToolbar.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { TrackerTable } from './components/TrackerTable.tsx'
-import { KEYWORDS } from './data/keywords.ts'
+import { KEYWORDS, type Keyword } from './data/keywords.ts'
+import { createKeyword } from './lib/newKeyword.ts'
 import { csvFileName, downloadCsv, keywordsCsv } from './lib/exportCsv.ts'
 import { filterKeywordsByName } from './lib/keywordFilter.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
@@ -21,6 +23,7 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeName>('light')
   const [events, setEvents] = useState<TrackerEvent[]>(SEEDED_EVENTS)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [tableOnly, setTableOnly] = useState(false)
   const [drawerKey, setDrawerKey] = useState(0)
   const [span, setSpan] = useState<Span | null>(null)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
@@ -28,10 +31,15 @@ export default function App() {
   const [periodId, setPeriodId] = useState<PeriodId>(() => periodFromSearch(window.location.search))
   const [keywordQuery, setKeywordQuery] = useState('')
   const keywordSearchRef = useRef<HTMLInputElement>(null)
-  const keywords = filterKeywordsByName(KEYWORDS, keywordQuery)
+  const [addedKeywords, setAddedKeywords] = useState<Keyword[]>([])
+  const [keywordDrawerOpen, setKeywordDrawerOpen] = useState(false)
+  const allKeywords = [...addedKeywords, ...KEYWORDS]
+  const keywords = filterKeywordsByName(allKeywords, keywordQuery)
   const displayAxis = displayAxisFor(axisForDays(periodById(periodId).days))
   const drawerOpenRef = useRef(false)
   drawerOpenRef.current = drawerOpen
+  const keywordDrawerOpenRef = useRef(false)
+  keywordDrawerOpenRef.current = keywordDrawerOpen
 
   useEffect(() => {
     if (theme === 'dark') document.documentElement.dataset.theme = 'dark'
@@ -60,7 +68,12 @@ export default function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // One Escape, one step back: an open menu or drawer closes before the table leaves fullscreen.
+        // Expanded groups and rows inside the table are not menus, so they do not count.
+        const menuOpen = document.querySelector('[aria-expanded="true"]:not(table *)') !== null
+        if (!drawerOpenRef.current && !keywordDrawerOpenRef.current && !menuOpen) setTableOnly(false)
         setDrawerOpen(false)
+        setKeywordDrawerOpen(false)
         setSpan(null)
         return
       }
@@ -75,6 +88,7 @@ export default function App() {
         setDrawerKey((key) => key + 1)
         setSpan(null)
       }
+      setKeywordDrawerOpen(false)
       setDrawerOpen(true)
     }
     window.addEventListener('keydown', onKey)
@@ -84,7 +98,20 @@ export default function App() {
   function openDrawer() {
     setDrawerKey((key) => key + 1)
     setSpan(null)
+    setKeywordDrawerOpen(false)
     setDrawerOpen(true)
+  }
+
+  function openKeywordDrawer() {
+    closeDrawer()
+    setKeywordDrawerOpen(true)
+  }
+
+  function addKeyword(name: string, labels: string[]) {
+    setAddedKeywords((current) => [createKeyword(name, labels), ...current])
+    // A search that does not match would hide the row that was just added.
+    setKeywordQuery('')
+    setKeywordDrawerOpen(false)
   }
 
   function closeDrawer() {
@@ -117,9 +144,11 @@ export default function App() {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-bg-body text-fg-primary">
       <div className="flex min-h-0 flex-1">
-        <IconRail />
+        {tableOnly ? null : <IconRail />}
         <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar theme={theme} onToggleTheme={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))} />
+          {tableOnly ? null : (
+            <TopBar theme={theme} onToggleTheme={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))} />
+          )}
           <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-2 py-2">
             <FilterRow
               periodId={periodId}
@@ -131,15 +160,18 @@ export default function App() {
                 window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
               }}
             />
-            <ProductCard />
+            {tableOnly ? null : <ProductCard />}
             <TableToolbar
               drawerOpen={drawerOpen}
               onNewEvent={openDrawer}
+              onNewKeyword={openKeywordDrawer}
               query={keywordQuery}
               onQueryChange={setKeywordQuery}
               searchRef={keywordSearchRef}
               canExport={keywords.length > 0}
               onExport={() => downloadCsv(keywordsCsv(keywords, displayAxis), csvFileName(displayAxis))}
+              tableOnly={tableOnly}
+              onToggleTableOnly={() => setTableOnly((current) => !current)}
             />
             <p id="keyword-count" className="sr-only" aria-live="polite" aria-atomic="true">
               {keywords.length === 1 ? '1 keyword' : `${keywords.length} keywords`}
@@ -161,9 +193,12 @@ export default function App() {
           </main>
         </div>
       </div>
-      <SiteFooter />
+      {tableOnly ? null : <SiteFooter />}
       {drawerOpen ? (
         <NewEventDrawer key={drawerKey} span={span} displayAxis={displayAxis} onClose={closeDrawer} onCreate={createEvent} />
+      ) : null}
+      {keywordDrawerOpen ? (
+        <NewKeywordDrawer keywords={allKeywords} onClose={() => setKeywordDrawerOpen(false)} onCreate={addKeyword} />
       ) : null}
       <SelectionBar
         count={selected.size}
