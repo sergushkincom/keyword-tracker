@@ -375,6 +375,55 @@ body {
   background-color: var(--bg-primary);
 }
 
+/* Product thumbnail: a cream bottle on a warm studio tile. The highlight follows the pointer. */
+.product-tile {
+  --hx: 38%;
+  --hy: 32%;
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  flex-shrink: 0;
+  overflow: visible;
+  border-radius: var(--radius-chip);
+  background:
+    radial-gradient(120% 90% at 30% 18%, color-mix(in oklch, var(--product-shine) 42%, var(--product-tile)), var(--product-tile) 58%, var(--product-tile-deep));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--product-tile-deep) 80%, transparent);
+}
+
+.product-bottle {
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.product-shine {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      circle 22px at var(--hx) var(--hy),
+      color-mix(in oklch, var(--product-shine) 88%, transparent) 0%,
+      color-mix(in oklch, var(--product-shine) 28%, transparent) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle at var(--hx) var(--hy),
+      color-mix(in oklch, var(--product-shine) 40%, transparent) 0%,
+      transparent 62%
+    );
+  mix-blend-mode: overlay;
+}
+
+[data-theme='dark'] .product-shine {
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+}
+
 /* Left-to-right draw for the keyword rank sparkline. The gradient sits under the line. */
 @keyframes rank-trend-draw {
   from { clip-path: inset(0 100% 0 0); }
@@ -408,5 +457,10 @@ body {
 
   .selection-bar {
     transition: none;
+  }
+
+  .product-bottle {
+    transform: none !important;
+    will-change: auto;
   }
 }

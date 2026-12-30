@@ -1,3 +1,5 @@
+import { ProductBottle } from './ProductBottle.tsx'
+
 function Chip({ className, children }: { className: string; children: string }) {
   return <span className={`inline-flex h-5 items-center rounded-chip px-1 text-cell ${className}`}>{children}</span>
 }
@@ -15,7 +17,7 @@ export function ProductCard() {
   return (
     <section className="flex shrink-0 flex-col gap-3 rounded-card border border-border-primary bg-bg-primary p-3 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="h-16 w-16 shrink-0 rounded-chip bg-bg-tertiary" />
+        <ProductBottle />
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 leading-5">Hydrating Cream Cleanser, Fragrance Free, 12 fl oz</p>
           <div className="mt-2 flex flex-wrap gap-1">

@@ -166,6 +166,25 @@
   --rank-tl-5-fg: var(--fg-primary);
   --rank-tl-6-fg: var(--fg-primary);
   --fg-on-brand: var(--fg-white-inverse);
+
+  --product-tile: #efe4d8;
+  --product-tile-deep: #dccbbd;
+  --product-shadow: #6f5a48;
+  --product-glass: #fffaf4;
+  --product-glass-deep: #e4cdb8;
+  --product-glass-shade: #b0896c;
+  --product-cream: #f6e6d4;
+  --product-fill: #efd2b4;
+  --product-fill-deep: #d9b48e;
+  --product-label: #fffdf9;
+  --product-label-deep: #f0e4d6;
+  --product-label-ink: #7a6452;
+  --product-pump: #fffcf8;
+  --product-pump-shade: #cfc4b8;
+  --product-collar: #c49a5c;
+  --product-collar-light: #ebcf96;
+  --product-collar-deep: #8a6734;
+  --product-shine: #ffffff;
 }
 
 [data-theme="dark"] {
@@ -311,4 +330,23 @@
 
   /* Dark step 5 flips to inverse text. Step 4 stays on fg-primary: both tokens land just under 4.5:1, and fg-primary is the higher of the two. */
   --rank-5-fg: var(--fg-white-inverse);
+
+  --product-tile: #3b342e;
+  --product-tile-deep: #2c2723;
+  --product-shadow: #120f0d;
+  --product-glass: #f3ebe3;
+  --product-glass-deep: #d8c4b2;
+  --product-glass-shade: #b59d88;
+  --product-cream: #ead8c6;
+  --product-fill: #e6d0b8;
+  --product-fill-deep: #d0b496;
+  --product-label: #f4eee7;
+  --product-label-deep: #e4d8cc;
+  --product-label-ink: #7a6758;
+  --product-pump: #f4f0eb;
+  --product-pump-shade: #cfc6bb;
+  --product-collar: #d4b484;
+  --product-collar-light: #ead0a4;
+  --product-collar-deep: #9a7a4c;
+  --product-shine: #ffffff;
 }
