@@ -16,6 +16,8 @@ One product, ten keywords, and two events, over 4–24 September 2026. The newes
 
 Rank is a single-hue ramp from light to dark, because rank is ordered. A missing rank is a hatch. `toRuns` in `src/lib/runs.ts` joins consecutive equal values into one cell, after `displayOrder` puts the newest day first, so a run is consecutive days on screen.
 
+The product card shows a cream pump bottle in place of a blank square. The bottle tilts toward the pointer and a highlight moves across it. Reduced motion keeps the bottle still.
+
 The table is a grid. Tab moves into it, and the arrow keys move from cell to cell, including across a merged run. Home and End move along the row; with Ctrl they move to the first or last cell. The caption names the window and states the biggest gain and the biggest drop in that window, so the movement reads without the color ramp. A gain is a move to a lower rank number, from the first day in the window that has a rank to the last.
 
 Search keywords filters the keyword rows by name. The match ignores case and can be any part of the name. The matched letters are marked. The keyword count rolls when the number of rows changes, and a polite live region announces that count. Reduced motion updates the number in place. When nothing matches, the keyword block keeps its height and shows an icon, No keyword matches "…", and Clear filter, which clears the field and focuses it. Clearing the field shows them all again. Global events stay on screen, because the field searches keywords only.
@@ -81,6 +83,7 @@ Shipped and live at [https://keywords.sergushkin.dev](https://keywords.sergushki
 - One demo address, keywords.sergushkin.dev, in the README and the page `<head>`. The old denys-keyword-tracker.vercel.app deployment stays up. `vercel.json` still sends keyword-tracker-nine.vercel.app to the live site with a permanent redirect.
 - Row checkboxes, the expand arrow and the footer links have a tap area of at least 24px. They look the same.
 - The Position legend stays inside the table edge.
+- The product card shows a cream bottle that tilts toward the pointer. Reduced motion keeps it still.
 
 ## Known gaps
 
