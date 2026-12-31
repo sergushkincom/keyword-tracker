@@ -12,6 +12,7 @@ import { TrackerTable } from './components/TrackerTable.tsx'
 import { KEYWORDS, type Keyword } from './data/keywords.ts'
 import { createKeyword } from './lib/newKeyword.ts'
 import { filterKeywordsByName } from './lib/keywordFilter.ts'
+import { loadAdditions, saveAdditions } from './lib/savedAdditions.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
 import { axisForDays, displayAxisFor, periodById, periodFromSearch, type PeriodId } from './lib/dates.ts'
 import type { Span } from './lib/highlight.ts'
@@ -20,7 +21,9 @@ type ThemeName = 'light' | 'dark'
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeName>('light')
-  const [events, setEvents] = useState<TrackerEvent[]>(SEEDED_EVENTS)
+  const [saved] = useState(loadAdditions)
+  const [addedEvents, setAddedEvents] = useState<TrackerEvent[]>(saved.events)
+  const events = [...addedEvents, ...SEEDED_EVENTS]
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [tableOnly, setTableOnly] = useState(false)
   const [drawerKey, setDrawerKey] = useState(0)
@@ -30,7 +33,7 @@ export default function App() {
   const [periodId, setPeriodId] = useState<PeriodId>(() => periodFromSearch(window.location.search))
   const [keywordQuery, setKeywordQuery] = useState('')
   const keywordSearchRef = useRef<HTMLInputElement>(null)
-  const [addedKeywords, setAddedKeywords] = useState<Keyword[]>([])
+  const [addedKeywords, setAddedKeywords] = useState<Keyword[]>(saved.keywords)
   const [keywordDrawerOpen, setKeywordDrawerOpen] = useState(false)
   const allKeywords = [...addedKeywords, ...KEYWORDS]
   const keywords = filterKeywordsByName(allKeywords, keywordQuery)
@@ -44,6 +47,10 @@ export default function App() {
     if (theme === 'dark') document.documentElement.dataset.theme = 'dark'
     else delete document.documentElement.dataset.theme
   }, [theme])
+
+  useEffect(() => {
+    saveAdditions({ keywords: addedKeywords, events: addedEvents })
+  }, [addedKeywords, addedEvents])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -120,10 +127,17 @@ export default function App() {
 
   function createEvent(draft: { name: string; label: string; color: EventColor; startDate: string; endDate: string }) {
     const id = crypto.randomUUID()
-    setEvents((current) => [{ id, ...draft }, ...current])
+    setAddedEvents((current) => [{ id, ...draft }, ...current])
     setEnteredId(id)
     setDrawerOpen(false)
     setSpan(null)
+  }
+
+  function removeAdditions() {
+    const removed = new Set(addedKeywords.map((keyword) => keyword.id))
+    setSelected((current) => new Set([...current].filter((id) => !removed.has(id))))
+    setAddedKeywords([])
+    setAddedEvents([])
   }
 
   function clearKeywordFilter() {
@@ -164,6 +178,8 @@ export default function App() {
               drawerOpen={drawerOpen}
               onNewEvent={openDrawer}
               onNewKeyword={openKeywordDrawer}
+              addedCount={addedKeywords.length + addedEvents.length}
+              onRemoveAdded={removeAdditions}
               query={keywordQuery}
               onQueryChange={setKeywordQuery}
               searchRef={keywordSearchRef}

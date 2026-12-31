@@ -102,16 +102,17 @@ this visit.
 | `skin care` | The only keyword with sub-rows. Expanding it shows PPC Sales, Brand Analytics, SQP Market share (with a % suffix), and an Amazon's Choice bar from 10–17 September. |
 | Add → New event, or `E` | Opens the New event drawer. `E` does nothing while focus is in a field. |
 | Add → New keyword | Opens the New keyword drawer: a name and optional labels. A name that is already in the table is refused. The keyword is added at the top with no ranks, so its days are hatched and its average is a dash. |
+| Add → Remove added | Shows when you have added something. Removes your keywords and events and leaves the seeded table. |
 | Day headers, while the event drawer is open | Drag to set the date range. The drawer shows the range, or "Select on the timeline" before that. |
 | Create | Needs a name and a range. An empty label uses the name. Colors are purple, azure, amber, teal, and rose. The new event is added at the top of the list. |
 | Fullscreen | Hides the icon rail, the top bar, the product card, and the footer, so the table gets the whole window. Press it again, or Escape, to come back. |
 | Escape | Closes the drawer and clears the highlighted days. With nothing open, leaves fullscreen. |
 
-A new event, a new keyword, and the theme live in memory for this visit. The period lives in
-the address (`?period=7d`, `14d`, or `21d`). Reloading brings back the two
-seeded events, the ten seeded keywords, and the light theme, and opens the period from the address, or
-the three-week window when that value is missing or invalid. Nothing else is
-stored, and there is no server.
+New events and new keywords are kept in this browser, so they are still there after a
+reload. Add → Remove added clears them. The theme lasts for this visit. The period lives in
+the address (`?period=7d`, `14d`, or `21d`). Reloading brings back the light theme, and opens
+the period from the address, or the three-week window when that value is missing or invalid.
+Nothing else is stored, and there is no server.
 
 ## On screen only
 

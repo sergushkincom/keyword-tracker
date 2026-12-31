@@ -22,7 +22,7 @@ The table is a grid. Tab moves into it, and the arrow keys move from cell to cel
 
 Search keywords filters the keyword rows by name. The match ignores case and can be any part of the name. The matched letters are marked. The keyword count rolls when the number of rows changes, and a polite live region announces that count. Reduced motion updates the number in place. When nothing matches, the keyword block keeps its height and shows an icon, No keyword matches "…", and Clear filter, which clears the field and focuses it. Clearing the field shows them all again. Global events stay on screen, because the field searches keywords only.
 
-Add → New keyword opens a drawer with a name and labels. A name that is already in the table, whatever its case or spaces, is refused. The keyword goes to the top of the table with no ranks: every day is a hatch, the average is a dash, and the caption's gain and drop do not change. Ranks are never made up for it. It lasts for this visit, like a new event.
+Add → New keyword opens a drawer with a name and labels. A name that is already in the table, whatever its case or spaces, is refused. The keyword goes to the top of the table with no ranks: every day is a hatch, the average is a dash, and the caption's gain and drop do not change. Ranks are never made up for it. New keywords and new events are kept in this browser and come back after a reload. Add → Remove added, shown only when there is something to remove, clears them and leaves the seeded table. When the browser blocks storage they last for this visit.
 
 Hovering or focusing a keyword name opens a popover of that keyword's ranks for the days on screen. Older days are on the left and today is on the right. A lower rank sits higher, because a lower number is better. A soft gradient fills under the line, the best rank is marked, and today is a dot. Empty days break the line. The line draws in from the left when the popover opens. Reduced motion shows the line already drawn. The popover states the best rank and today's rank, for example "best 3, today 7". That sentence is the name cell's description, so a screen reader hears it when the name is focused.
 
@@ -36,7 +36,7 @@ The date field switches the window:
 | Last 2w | 11–24 September |
 | Last 3w | 4–24 September, the default |
 
-The day columns, merged runs, averages, event bars, the legend timeframe, and the caption's gain and drop follow that window. Changing the window briefly highlights the keyword rows the caption names as the biggest gain and the biggest drop. The day columns ease open and closed. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps the roll and switches the columns instantly. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The period is kept in the address (`?period=7d`, `14d`, or `21d`) and read on load. A missing or invalid value opens the three-week window. A new event and the theme last for this visit. Reloading restores the two seeded events and the light theme, and keeps the period from the address.
+The day columns, merged runs, averages, event bars, the legend timeframe, and the caption's gain and drop follow that window. Changing the window briefly highlights the keyword rows the caption names as the biggest gain and the biggest drop. The day columns ease open and closed. A number that changes rolls like a counter: up when it rises, down when it falls. A number that was already on screen and did not change stays put. Reduced motion snaps the roll and switches the columns instantly. The selection count rolls the same way, and clearing the selection slides the bar down and fades it out. An event that falls outside the window becomes an empty hatch. The period is kept in the address (`?period=7d`, `14d`, or `21d`) and read on load. A missing or invalid value opens the three-week window. The theme lasts for this visit. Reloading restores the light theme, and keeps the added events and the period from the address.
 
 The README still and GIF are that screen. `docs/hero.png` is the default window. `docs/period.gif` is the date field switching it. Both sit at the top of the README and link to the live demo. `scripts/capture.mjs` records them from the running app with Playwright and ffmpeg. It is not an npm script and it is not in CI.
 
@@ -70,6 +70,7 @@ Shipped and live at [https://keywords.sergushkin.dev](https://keywords.sergushki
 
 - The merged-cell rank table, event bars, and the new-event drawer.
 - Add → New keyword adds a row with a name, labels, and no ranks.
+- Added keywords and events stay in this browser after a reload. Add → Remove added clears them.
 - Light and dark for this visit.
 - The date field switches the window. The day columns ease in and out, and the choice stays in the address (`?period=7d`, `14d`, or `21d`). An invalid value falls back to three weeks.
 - Rank numbers roll when that window changes.
