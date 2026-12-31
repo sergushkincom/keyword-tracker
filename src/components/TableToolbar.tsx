@@ -9,6 +9,9 @@ type TableToolbarProps = {
   drawerOpen: boolean
   onNewEvent: () => void
   onNewKeyword: () => void
+  /** Keywords and events the visitor added. The remove item shows only when there are some. */
+  addedCount: number
+  onRemoveAdded: () => void
   query: string
   onQueryChange: (query: string) => void
   searchRef: RefObject<HTMLInputElement | null>
@@ -20,6 +23,8 @@ export function TableToolbar({
   drawerOpen,
   onNewEvent,
   onNewKeyword,
+  addedCount,
+  onRemoveAdded,
   query,
   onQueryChange,
   searchRef,
@@ -159,6 +164,20 @@ export function TableToolbar({
               >
                 New keyword
               </button>
+              {addedCount > 0 ? (
+                <button
+                  type="button"
+                  className="mt-1 block w-full border-t border-border-primary px-2 pt-2 pb-1 text-left hover:bg-bg-primary-hover"
+                  onClick={() => {
+                    setAddOpen(false)
+                    onRemoveAdded()
+                    // The item that had focus is gone, so focus goes back to its menu.
+                    document.getElementById('add-menu-button')?.focus()
+                  }}
+                >
+                  Remove added ({addedCount})
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
