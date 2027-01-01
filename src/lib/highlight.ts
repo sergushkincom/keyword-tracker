@@ -3,7 +3,7 @@ export type Span = {
   end: number
 }
 
-export const COLUMN_WASH = 'color-mix(in oklch, var(--bg-brand-tertiary) 72%, transparent)'
+export const COLUMN_WASH = 'color-mix(in oklch, var(--cell-selected-wash) 78%, transparent)'
 
 export function washFrame(
   startIndex: number,

@@ -83,7 +83,7 @@ export function RankTrendPopover({ id, keywordId, name, ranks, days, open, ancho
           ref={panelRef}
           data-rank-trend={keywordId}
           aria-hidden="true"
-          className="pointer-events-none fixed z-50 w-60 rounded-card border border-border-primary bg-bg-primary p-3 text-left shadow-overlay"
+          className="pointer-events-none fixed z-50 w-60 border border-border-primary bg-bg-primary p-3 text-left"
           style={{
             top: placed?.top ?? 0,
             left: placed?.left ?? 0,
@@ -144,9 +144,9 @@ function RankSparkline({
       <svg viewBox={`0 0 ${layout.width} ${layout.height}`} className="block h-auto w-full" aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--fg-brand-primary)" stopOpacity="0.32" />
-            <stop offset="72%" stopColor="var(--fg-brand-primary)" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="var(--fg-brand-primary)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--fg-primary)" stopOpacity="0.22" />
+            <stop offset="72%" stopColor="var(--fg-primary)" stopOpacity="0.05" />
+            <stop offset="100%" stopColor="var(--fg-primary)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {layout.segments.map((segment, index) => {
@@ -162,7 +162,7 @@ function RankSparkline({
               key={`line-${index}`}
               d={line}
               fill="none"
-              stroke="var(--fg-brand-primary)"
+              stroke="var(--fg-primary)"
               strokeWidth="1.75"
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -184,8 +184,8 @@ function TrendMark({ point, kind }: { point: TrendPoint; kind: 'best' | 'today' 
       cx={point.x}
       cy={point.y}
       r={kind === 'both' ? 4 : 3.25}
-      fill={today ? 'var(--fg-brand-primary)' : 'var(--fg-success-primary)'}
-      stroke={kind === 'both' ? 'var(--fg-success-primary)' : 'var(--bg-primary)'}
+      fill={today ? 'var(--fg-primary)' : 'var(--fg-secondary)'}
+      stroke={kind === 'both' ? 'var(--fg-secondary)' : 'var(--bg-primary)'}
       strokeWidth={kind === 'both' ? 1.75 : 1.5}
       data-mark={kind === 'both' ? 'best today' : kind}
     />

@@ -15,7 +15,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export function ProductCard() {
   return (
-    <section className="flex shrink-0 flex-col gap-3 rounded-card border border-border-primary bg-bg-primary p-3 sm:flex-row sm:items-center">
+    <section className="flex shrink-0 flex-col gap-3 border-b border-border-primary py-3 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <ProductBottle />
         <div className="min-w-0 flex-1">
@@ -23,7 +23,7 @@ export function ProductCard() {
           <div className="mt-2 flex flex-wrap gap-1">
             <Chip className="bg-bg-tertiary text-fg-secondary">B0CKIN0001</Chip>
             <Chip className="bg-bg-success-tertiary text-fg-success-primary">Coupon</Chip>
-            <Chip className="bg-bg-brand-tertiary text-fg-brand-primary">Best seller</Chip>
+            <Chip className="bg-bg-tertiary text-fg-secondary">Best seller</Chip>
           </div>
         </div>
       </div>
