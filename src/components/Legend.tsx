@@ -81,19 +81,19 @@ export function Legend({ days }: { days: number }) {
       <button
         type="button"
         className="flex items-center gap-1 rounded-chip text-cell text-fg-secondary"
-        aria-label="Position 1 100+, what it means"
         aria-expanded={open}
         aria-describedby={open ? popupId : undefined}
         onClick={() => setPinned((current) => !current)}
       >
-        <span>Position</span>
-        <span className="text-fg-tertiary">1</span>
+        <span>Position</span> <span className="text-fg-tertiary">1</span>
         <span className="flex items-center gap-0.5 text-fg-primary">
           {STEPS.map((step) => (
             <DotSwatch key={step} step={step} />
           ))}
         </span>
+        {' '}
         <span className="text-fg-tertiary">100+</span>
+        <span className="sr-only">, what it means</span>
       </button>
       {open
         ? createPortal(
