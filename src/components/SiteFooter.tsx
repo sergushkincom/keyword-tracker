@@ -22,7 +22,7 @@ const link =
 /** Who made this and where the code is. One thin row under the app, never over it. */
 export function SiteFooter() {
   return (
-    <footer className="flex h-8 shrink-0 items-center justify-between gap-3 border-t border-border-primary bg-bg-tertiary px-3 text-cell text-fg-secondary">
+    <footer className="flex h-8 shrink-0 items-center justify-between gap-3 border-t border-border-primary bg-bg-primary px-4 text-cell text-fg-secondary">
       <p className="truncate max-sm:hidden">MIT licensed · Clickable prototype</p>
       <nav aria-label="About this project" className="flex items-center gap-4 max-sm:w-full max-sm:justify-between">
         {LINKS.map((l) => (

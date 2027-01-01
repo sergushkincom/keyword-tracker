@@ -162,7 +162,7 @@ export default function App() {
           {tableOnly ? null : (
             <TopBar theme={theme} onToggleTheme={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))} />
           )}
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-2 py-2">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 px-4 py-3">
             <h1 className="sr-only">Keyword Tracker</h1>
             <FilterRow
               periodId={periodId}

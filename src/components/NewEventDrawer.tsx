@@ -22,7 +22,7 @@ export function NewEventDrawer({ span, displayAxis, onClose, onCreate }: NewEven
 
   return (
     <aside
-      className="drawer-in fixed top-0 right-0 z-50 flex h-full w-[380px] flex-col border-l border-border-primary bg-bg-modal shadow-overlay"
+      className="drawer-in fixed top-0 right-0 z-50 flex h-full w-[380px] flex-col border-l border-border-primary bg-bg-modal"
       role="dialog"
       aria-modal="false"
       aria-label="New event"

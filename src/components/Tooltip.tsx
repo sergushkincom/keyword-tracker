@@ -23,7 +23,7 @@ export function Tooltip({ label, children, className }: TooltipProps) {
       {anchor ? (
         <span
           role="tooltip"
-          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full rounded-card bg-bg-tooltip px-2 py-1 text-left text-cell text-fg-white-inverse shadow-overlay"
+          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full border border-border-primary bg-bg-primary px-2 py-1 text-left text-cell text-fg-primary"
           style={{ left: anchor.x, top: anchor.y - 8 }}
         >
           {label}

@@ -64,7 +64,7 @@ export function FilterRow({ periodId, onPeriodChange }: FilterRowProps) {
           <div
             role="listbox"
             aria-label="Time period"
-            className="absolute top-full right-0 left-0 z-40 mt-1 rounded-card border border-border-primary bg-bg-dropdown py-1 shadow-overlay"
+            className="absolute top-full right-0 left-0 z-40 mt-1 border border-border-primary bg-bg-dropdown py-1"
           >
             {[...PERIODS].reverse().map((option) => {
               const selected = option.id === periodId
