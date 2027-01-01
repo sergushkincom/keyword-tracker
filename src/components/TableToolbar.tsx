@@ -76,7 +76,7 @@ export function TableToolbar({
         onChange={(event) => onQueryChange(event.target.value)}
       />
       <div className="flex h-8 overflow-hidden rounded-control border border-border-input" role="group" aria-label="Granularity">
-        <span className="flex items-center bg-bg-brand-tertiary px-2 text-fg-brand-primary">D</span>
+        <span className="flex items-center bg-bg-tertiary px-2 text-fg-primary">D</span>
         <span className="flex items-center px-2 text-fg-secondary">W</span>
       </div>
       <div className="relative shrink-0">

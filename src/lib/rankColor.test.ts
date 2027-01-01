@@ -28,7 +28,7 @@ describe('rankStep', () => {
 })
 
 describe('rank colors', () => {
-  it('paints the sequential ramp while that ramp is selected', () => {
+  it('keeps the sequential class names while that ramp is selected', () => {
     assert.equal(RAMP, 'sequential')
     for (const { rank, step } of BANDS) {
       assert.equal(rankColor(rank), `rank-seq-${step}`, `rank ${rank}`)

@@ -14,7 +14,7 @@ Someone looking at a product's search ranks who needs to see, in one glance, whi
 
 One product, ten keywords, and two events, over 4–24 September 2026. The newest day is on the left. 24 September is marked today. Weekend headers are quieter. The keyword name stays fixed while the days scroll. At a wide window the label and the average stay fixed too.
 
-Rank is a single-hue ramp from light to dark, because rank is ordered. A missing rank is a hatch. `toRuns` in `src/lib/runs.ts` joins consecutive equal values into one cell, after `displayOrder` puts the newest day first, so a run is consecutive days on screen.
+Rank is a dot. A larger dot is a better position. The table sits on warm paper, and color is kept for a sharp drop and the selected cell. A missing rank is a hatch. `toRuns` in `src/lib/runs.ts` joins consecutive equal values into one cell, after `displayOrder` puts the newest day first, so a run is consecutive days on screen.
 
 The product card shows a cream pump bottle in place of a blank square. The bottle tilts toward the pointer and a highlight moves across it. Reduced motion keeps the bottle still.
 
@@ -46,6 +46,7 @@ The README still and GIF are that screen. `docs/hero.png` is the default window.
 - `src/data/events.ts` — two seeded events.
 - `src/lib/dates.ts` — the September axis, the three windows, and clipping an event bar to the visible days.
 - `src/lib/rankColor.ts` — six rank steps. `RAMP` is `'sequential'`.
+- `src/lib/rankDot.ts` — dot diameter for each of those steps.
 
 ## Stack, scripts, and checks
 
@@ -60,7 +61,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the time windows, the rank roll, arrow-key movement, the rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build. A separate cost-guard workflow fails the pull request if middleware, a proxy, on-demand rendering, an Edge Open Graph route, or unguarded image optimization appears.
+`npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six rank bands, the rank dot sizes, the time windows, the rank roll, arrow-key movement, the rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint. CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the production build. A separate cost-guard workflow fails the pull request if middleware, a proxy, on-demand rendering, an Edge Open Graph route, or unguarded image optimization appears.
 
 Hosting is Cloudflare Pages at [https://keywords.sergushkin.dev](https://keywords.sergushkin.dev). Static export only: build command `npm run build`, output directory `dist`. No server code, no `functions/` directory, and no `_worker.js`. The page sets no frame-blocking header, so it can sit in an iframe. The old [https://denys-keyword-tracker.vercel.app](https://denys-keyword-tracker.vercel.app) deployment stays up for now.
 

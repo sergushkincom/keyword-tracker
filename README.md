@@ -14,8 +14,9 @@ The still is the default three weeks. The GIF changes that window.
 
 A product summary and a table of events and keywords for 4–24 September 2026.
 Consecutive days with the same rank join into one cell, so a long flat run reads
-as stability and a row of narrow cells reads as volatility. Rank is drawn on a
-single-hue ramp from light to dark, because rank is an ordered quantity.
+as stability and a row of narrow cells reads as volatility. Rank is drawn as a
+dot on warm paper. A larger dot is a better position. Color is kept for a
+sharp drop and the selected cell.
 
 ## What it is
 
@@ -56,7 +57,8 @@ screen, newest at the left. The same rank with a different value between the
 two days stays two cells. Consecutive days with no rank merge with each other
 and stay separate from a numbered rank. A missing rank is drawn with a hatch.
 
-`src/lib/rankColor.ts` maps a rank onto six steps. `RAMP` is `'sequential'`.
+`src/lib/rankColor.ts` maps a rank onto six steps. `src/lib/rankDot.ts` turns
+that step into a dot diameter. A lower rank number gets a larger dot.
 
 | Rank | Step |
 | ---- | ---- |
@@ -67,11 +69,8 @@ and stay separate from a numbered rank. A missing rank is drawn with a hatch.
 | 71–100 | 5 |
 | 100+ | 6 |
 
-Each step mixes `--bg-brand-tertiary` toward `--bg-brand-primary`: step 1 is
-the tertiary color, then 20%, 40%, 60%, and 80% of the primary, and step 6 is
-the primary. A traffic-light ramp is in the same file behind that constant:
-set `RAMP` to `'trafficLight'` to compare it. The legend uses whichever ramp
-the constant selects.
+The Position legend shows those six dot sizes. A hatched cell is a missing
+rank. The shampoo drop on 20–21 September is the rust cell.
 
 A merged rank cell's accessible name is the rank, the dates, and the length
 when the run is longer than a day, for example "Rank 3, 12–15 September, 4
@@ -141,8 +140,8 @@ npm run build
 ```
 
 `npm test` runs the unit tests in `src/lib/*.test.ts` (merged runs, the six
-rank bands, the time windows, the rank roll, arrow-key movement, the
-rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint.
+rank bands, the rank dot sizes, the time windows, the rank roll, arrow-key
+movement, the rank-change summary, and the keyword rank trend). `npm run lint` runs oxlint.
 CI installs with `npm ci` on Node 22, then runs typecheck, lint, test, and the
 production build. A separate cost-guard check fails the pull request if
 middleware, a proxy, on-demand rendering, an Edge Open Graph route, or

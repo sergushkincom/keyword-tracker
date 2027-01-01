@@ -236,7 +236,7 @@ body {
 
 /* Matched keyword letters. A brand mix, so light and dark both sit on the row. */
 .tracker-table mark {
-  background-color: color-mix(in oklch, var(--bg-brand-primary) 32%, var(--bg-primary));
+  background-color: color-mix(in oklch, var(--fg-primary) 16%, var(--bg-primary));
   color: var(--fg-primary);
   border-radius: 2px;
   padding: 0;
@@ -251,6 +251,7 @@ body {
 }
 
 .hatch {
+  background-color: var(--bg-primary);
   background-image: repeating-linear-gradient(
     -45deg,
     transparent,
@@ -260,16 +261,59 @@ body {
   );
 }
 
+.rank-paper {
+  background: var(--bg-primary);
+  box-shadow: inset 0 0 0 1px var(--border-primary);
+}
+
+.rank-drop {
+  background: var(--cell-drop-wash);
+  box-shadow: inset 0 0 0 1.5px var(--cell-drop);
+}
+
+.rank-figure {
+  display: inline-flex;
+  align-items: center;
+  min-height: 14px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--bg-primary);
+  color: var(--fg-primary);
+  line-height: 14px;
+}
+
+.rank-drop .rank-figure,
+td[data-drop='true'] .rank-figure {
+  background: color-mix(in oklch, var(--cell-drop-wash) 88%, transparent);
+}
+
 .collapse-left {
-  border-top: 2px solid var(--border-error-primary);
-  border-bottom: 2px solid var(--border-error-primary);
-  border-left: 2px solid var(--border-error-primary);
+  border-top: 2px solid var(--cell-drop);
+  border-bottom: 2px solid var(--cell-drop);
+  border-left: 2px solid var(--cell-drop);
 }
 
 .collapse-right {
-  border-top: 2px solid var(--border-error-primary);
-  border-bottom: 2px solid var(--border-error-primary);
-  border-right: 2px solid var(--border-error-primary);
+  border-top: 2px solid var(--cell-drop);
+  border-bottom: 2px solid var(--cell-drop);
+  border-right: 2px solid var(--cell-drop);
+}
+
+.tracker-table td[data-rank]:focus,
+.tracker-table td[data-rank]:focus-visible {
+  outline: 2px solid var(--cell-selected);
+  outline-offset: -2px;
+}
+
+.tracker-table td[data-rank]:focus .rank-face,
+.tracker-table td[data-rank]:focus-visible .rank-face {
+  background: var(--cell-selected-wash);
+  box-shadow: inset 0 0 0 2px var(--cell-selected);
+}
+
+.tracker-table td[data-rank]:focus .rank-figure,
+.tracker-table td[data-rank]:focus-visible .rank-figure {
+  background: color-mix(in oklch, var(--cell-selected-wash) 88%, transparent);
 }
 
 .rank-seq-1 { background: var(--rank-1-bg); color: var(--rank-1-fg); }

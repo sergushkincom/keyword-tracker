@@ -20,8 +20,8 @@ export function IconRail() {
         const active = name === ACTIVE
         return (
           <div key={name} className="relative flex h-10 items-center justify-center">
-            {active ? <span className="absolute top-2 bottom-2 left-0 w-[2px] bg-border-brand-primary" /> : null}
-            <Icon size={20} strokeWidth={iconStroke} className={active ? 'text-fg-brand-primary' : 'text-fg-tertiary'} />
+            {active ? <span className="absolute top-2 bottom-2 left-0 w-[2px] bg-fg-primary" /> : null}
+            <Icon size={20} strokeWidth={iconStroke} className={active ? 'text-fg-primary' : 'text-fg-tertiary'} />
           </div>
         )
       })}

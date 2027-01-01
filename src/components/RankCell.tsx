@@ -1,11 +1,11 @@
 import { DAY_W } from '../lib/columns.ts'
-import { rankColor, rankText } from '../lib/rankColor.ts'
 import { COLUMN_WASH, washFrame, type Span } from '../lib/highlight.ts'
 import { displaySpan, type DayColumn } from '../lib/dates.ts'
 import { formatSeriesValue, seriesRunLabel } from '../lib/rankLabel.ts'
 import { formatRollBody } from '../lib/roll.ts'
 import type { Run } from '../lib/runs.ts'
 import { cn } from '../lib/cn.ts'
+import { RankDots } from './RankDots.tsx'
 import { RollingNumber } from './RollingNumber.tsx'
 
 export function Wash({ startIndex, length, span }: { startIndex: number; length: number; span: Span | null }) {
@@ -61,8 +61,9 @@ export function SeriesCells({
             : run.length === 1 && run.startIndex === collapseRight
               ? 'right'
               : null
-        const fill =
-          run.value === null ? 'hatch' : colorize ? rankColor(run.value) : 'bg-bg-secondary text-fg-primary'
+        const missing = run.value === null
+        const fill = missing ? 'hatch' : 'rank-paper'
+        const drop = collapse !== null
         const { startIso, endIso } = displaySpan(run.startIndex, run.length, displayAxis)
         const label = seriesRunLabel(
           { value: run.value, length: run.length, startIso, endIso },
@@ -77,6 +78,7 @@ export function SeriesCells({
             key={run.startIndex}
             colSpan={run.length}
             data-rank={run.value ?? ''}
+            data-drop={drop ? 'true' : undefined}
             data-grid-skip={skip ? 'true' : undefined}
             aria-hidden={skip ? true : undefined}
             inert={skip ? true : undefined}
@@ -88,18 +90,25 @@ export function SeriesCells({
           >
             <div className="day-fill">
               <span className="sr-only">{label}</span>
-              <div aria-hidden="true" className={cn('absolute inset-1 rounded-chip', fill, animate && 'rise-in')} />
+              <div
+                aria-hidden="true"
+                className={cn('rank-face absolute inset-1 rounded-chip', fill, drop && 'rank-drop', animate && 'rise-in')}
+              />
+              {colorize && run.value !== null ? <RankDots rank={run.value} days={run.length} /> : null}
               <Wash startIndex={run.startIndex} length={run.length} span={span} />
               <div
                 aria-hidden="true"
                 className={cn(
-                  'relative z-[2] flex h-full items-center tabular-nums',
-                  leadNumber ? 'justify-start px-2' : 'justify-center',
-                  run.value !== null && (colorize ? rankText(run.value) : 'text-fg-primary'),
+                  'relative z-[2] flex h-full items-start justify-center pt-px tabular-nums text-fg-primary',
+                  leadNumber && 'justify-start px-2',
                   animate && 'rise-in',
                 )}
               >
-                {body === '' ? null : <RollingNumber value={body} from={from} suffix={suffix} />}
+                {body === '' ? null : (
+                  <span className="rank-figure">
+                    <RollingNumber value={body} from={from} suffix={suffix} />
+                  </span>
+                )}
               </div>
             </div>
           </td>

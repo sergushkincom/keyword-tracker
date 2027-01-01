@@ -23,7 +23,7 @@ export function ProductCard() {
           <div className="mt-2 flex flex-wrap gap-1">
             <Chip className="bg-bg-tertiary text-fg-secondary">B0CKIN0001</Chip>
             <Chip className="bg-bg-success-tertiary text-fg-success-primary">Coupon</Chip>
-            <Chip className="bg-bg-brand-tertiary text-fg-brand-primary">Best seller</Chip>
+            <Chip className="bg-bg-tertiary text-fg-secondary">Best seller</Chip>
           </div>
         </div>
       </div>

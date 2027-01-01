@@ -1,12 +1,23 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { timeframeLabel } from '../lib/dates.ts'
-import { RAMP } from '../lib/rankColor.ts'
+import { rankDotDiameterForStep } from '../lib/rankDot.ts'
 import { placePopover } from '../lib/rankTrend.ts'
-import { cn } from '../lib/cn.ts'
+import type { RankStep } from '../lib/rankColor.ts'
 
 const STEPS = [1, 2, 3, 4, 5, 6] as const
-const TICKS = ['1', '5', '15', '40', '70', '100+']
+const BANDS = ['1–5', '6–15', '16–40', '41–70', '71–100', '100+']
+
+function DotSwatch({ step }: { step: RankStep }) {
+  const size = rankDotDiameterForStep(step)
+  return (
+    <span className="inline-flex h-4 w-4 items-center justify-center" aria-hidden="true">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <circle cx={size / 2} cy={size / 2} r={size / 2} fill="currentColor" />
+      </svg>
+    </span>
+  )
+}
 
 export function Legend({ days }: { days: number }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -30,7 +41,6 @@ export function Legend({ days }: { days: number }) {
       ),
     )
   }, [open])
-  const prefix = RAMP === 'trafficLight' ? 'rank-tl' : 'rank-seq'
 
   useEffect(() => {
     if (!open) return
@@ -78,9 +88,11 @@ export function Legend({ days }: { days: number }) {
       >
         <span>Position</span>
         <span className="text-fg-tertiary">1</span>
-        {STEPS.map((step) => (
-          <span key={step} className={cn('h-3 w-3 rounded-chip', `${prefix}-${step}`)} />
-        ))}
+        <span className="flex items-center gap-0.5 text-fg-primary">
+          {STEPS.map((step) => (
+            <DotSwatch key={step} step={step} />
+          ))}
+        </span>
         <span className="text-fg-tertiary">100+</span>
       </button>
       {open
@@ -96,17 +108,15 @@ export function Legend({ days }: { days: number }) {
                 Where the product appears in Amazon search results for a keyword. Position 1 is the first result, so a lower number is better.
               </p>
               <p className="mt-2 text-cell text-fg-secondary">
-                100+ means it is below the first hundred results. A hatched cell means there is no position for that day.
+                Rank is drawn as a dot. A larger dot is a better position. 100+ means it is below the first hundred results. A hatched cell means there is no position for that day. A rust cell is a sharp drop.
               </p>
               <p className="mt-2 text-cell text-fg-tertiary">Timeframe: {timeframeLabel(days)}</p>
-              <div className="mt-3 flex h-2 overflow-hidden rounded-chip">
-                {STEPS.map((step) => (
-                  <div key={step} className={cn('h-full flex-1', `${prefix}-${step}`)} />
-                ))}
-              </div>
-              <div className="mt-1 flex justify-between text-cell text-fg-tertiary">
-                {TICKS.map((tick) => (
-                  <span key={tick}>{tick}</span>
+              <div className="mt-3 flex items-end justify-between text-fg-primary">
+                {STEPS.map((step, index) => (
+                  <div key={step} className="flex flex-col items-center gap-1">
+                    <DotSwatch step={step} />
+                    <span className="text-cell text-fg-tertiary">{BANDS[index]}</span>
+                  </div>
                 ))}
               </div>
             </div>,

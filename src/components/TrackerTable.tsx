@@ -245,11 +245,11 @@ export function TrackerTable({
                   className={cn(
                     'sticky top-0 z-20 overflow-hidden border-b border-border-primary bg-bg-secondary p-0 text-center font-normal',
                     open && drawerOpen && 'cursor-crosshair',
-                    day.isToday && 'text-fg-brand-primary',
+                    day.isToday && 'text-fg-primary underline decoration-fg-primary underline-offset-2',
                     day.isWeekend && !day.isToday && 'text-fg-quaternary',
                     !day.isToday && !day.isWeekend && 'text-fg-secondary',
                   )}
-                  style={selectedColumn ? { background: 'var(--bg-brand-tertiary)' } : undefined}
+                  style={selectedColumn ? { background: 'var(--cell-selected-wash)' } : undefined}
                   onPointerDown={open ? (event) => onHeaderPointerDown(event, index) : undefined}
                 >
                   <div className="day-slot" style={{ width: open ? DAY_W : 0 }}>
