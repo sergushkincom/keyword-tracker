@@ -15,10 +15,10 @@ export function EventBar({ color, label, length, tooltip }: EventBarProps) {
   return (
     <Tooltip className="h-full w-full" label={tooltip}>
       <div
-        className="flex h-full w-full items-center overflow-hidden rounded-chip pl-2 text-cell"
+        className="flex h-full w-full items-center overflow-hidden pl-2 text-cell"
         style={{
-          background: `color-mix(in oklch, var(--bg-${color}-primary) 18%, transparent)`,
-          borderLeft: `3px solid var(--bg-${color}-primary)`,
+          background: `color-mix(in oklch, var(--bg-${color}-primary) 10%, transparent)`,
+          borderLeft: `2px solid var(--bg-${color}-primary)`,
           color: `var(--fg-${color}-primary)`,
         }}
       >

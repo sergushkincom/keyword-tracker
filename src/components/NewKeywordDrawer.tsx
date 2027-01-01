@@ -17,7 +17,7 @@ export function NewKeywordDrawer({ keywords, onClose, onCreate }: NewKeywordDraw
 
   return (
     <aside
-      className="drawer-in fixed top-0 right-0 z-50 flex h-full w-[380px] max-w-full flex-col border-l border-border-primary bg-bg-modal shadow-overlay"
+      className="drawer-in fixed top-0 right-0 z-50 flex h-full w-[380px] max-w-full flex-col border-l border-border-primary bg-bg-modal"
       role="dialog"
       aria-modal="false"
       aria-label="New keyword"
@@ -44,7 +44,7 @@ export function NewKeywordDrawer({ keywords, onClose, onCreate }: NewKeywordDraw
             onChange={(event) => setName(event.target.value)}
           />
           <p id="keyword-name-note" aria-live="polite">
-            {tracked ? 'This keyword is already in the table.' : 'It starts without ranks. Days without a rank stay hatched.'}
+            {tracked ? 'This keyword is already in the table.' : 'It starts without ranks. Days without a rank stay empty.'}
           </p>
         </div>
         <fieldset className="flex flex-col gap-1">

@@ -134,7 +134,9 @@ function SegmentCell({
         ) : (
           <>
             <span className="sr-only">{`No event, ${spanWithDuration(startIso, endIso, segment.length)}`}</span>
-            <div aria-hidden="true" className={cn('hatch absolute inset-1 rounded-chip', animate && 'rise-in')} />
+            <div aria-hidden="true" className={cn('absolute inset-0 flex items-center justify-center text-fg-quaternary', animate && 'rise-in')}>
+              —
+            </div>
           </>
         )}
         <Wash startIndex={segment.startIndex} length={segment.length} span={span} />

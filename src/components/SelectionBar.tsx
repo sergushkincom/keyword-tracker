@@ -50,7 +50,7 @@ export function SelectionBar({ count, onSelectAll, onDeselectAll }: SelectionBar
     <div className="pointer-events-none fixed inset-x-0 bottom-12 z-40 flex justify-center">
       <div
         className={cn(
-          'selection-bar flex items-center gap-3 rounded-card bg-bg-dark px-3 py-2 text-fg-white-inverse shadow-overlay',
+          'selection-bar flex items-center gap-3 border border-border-primary bg-bg-primary px-3 py-2 text-fg-primary',
           leaving ? 'pointer-events-none' : 'pointer-events-auto',
         )}
         data-state={leaving ? 'closed' : 'open'}
@@ -70,7 +70,7 @@ export function SelectionBar({ count, onSelectAll, onDeselectAll }: SelectionBar
         <button type="button" onClick={onDeselectAll}>
           Deselect all
         </button>
-        <span className="h-4 w-px" style={{ background: 'color-mix(in oklch, var(--fg-white-inverse) 28%, transparent)' }} />
+        <span className="h-4 w-px bg-border-primary" />
         <IconAction label="Create list">
           <ListPlus size={16} strokeWidth={iconStroke} />
         </IconAction>

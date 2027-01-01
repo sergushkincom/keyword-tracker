@@ -100,7 +100,7 @@ export function Legend({ days }: { days: number }) {
             <div
               ref={popupRef}
               id={popupId}
-              className="fixed z-50 w-80 max-w-[calc(100vw-16px)] rounded-card border border-border-primary bg-bg-primary p-3 text-fg-primary shadow-overlay"
+              className="fixed z-50 w-80 max-w-[calc(100vw-16px)] border border-border-primary bg-bg-primary p-3 text-fg-primary"
               style={{ top: place?.top ?? 0, left: place?.left ?? 0, visibility: place ? 'visible' : 'hidden' }}
             >
               <p>Definition: Amazon position</p>
@@ -108,7 +108,7 @@ export function Legend({ days }: { days: number }) {
                 Where the product appears in Amazon search results for a keyword. Position 1 is the first result, so a lower number is better.
               </p>
               <p className="mt-2 text-cell text-fg-secondary">
-                Rank is drawn as a dot. A larger dot is a better position. 100+ means it is below the first hundred results. A hatched cell means there is no position for that day. A rust cell is a sharp drop.
+                Rank is drawn as a dot. A larger dot is a better position. 100+ means it is below the first hundred results. An empty cell means there is no position for that day. A marked cell is a sharp drop.
               </p>
               <p className="mt-2 text-cell text-fg-tertiary">Timeframe: {timeframeLabel(days)}</p>
               <div className="mt-3 flex items-end justify-between text-fg-primary">

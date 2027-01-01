@@ -15,7 +15,7 @@ The still is the default three weeks. The GIF changes that window.
 A product summary and a table of events and keywords for 4–24 September 2026.
 Consecutive days with the same rank join into one cell, so a long flat run reads
 as stability and a row of narrow cells reads as volatility. Rank is drawn as a
-dot on warm paper. A larger dot is a better position. Color is kept for a
+dot on white. A larger dot is a better position. The accent marks a
 sharp drop and the selected cell.
 
 ## What it is
@@ -43,7 +43,7 @@ that have a rank, to one decimal, or an em dash when every day is empty.
 The Position legend runs from 1 to 100+. Hovering it, tapping it, or
 pressing Enter on it opens a popup titled "Definition: Amazon position", with
 ticks at 1, 5, 15, 40, 70, and 100+. It says that a lower number is better,
-what 100+ means, and what a hatched cell means. Escape, or a tap elsewhere,
+what 100+ means, and what an empty cell means. Escape, or a tap elsewhere,
 closes it. The timeframe line follows the date field: "Timeframe: 1 week",
 "2 weeks", or "3 weeks".
 
@@ -55,7 +55,7 @@ Design case study: [Dribbble — Keyword Tracker](https://dribbble.com/shots/276
 `displayOrder` reverses the series first, so a run is consecutive days on
 screen, newest at the left. The same rank with a different value between the
 two days stays two cells. Consecutive days with no rank merge with each other
-and stay separate from a numbered rank. A missing rank is drawn with a hatch.
+and stay separate from a numbered rank. A missing rank is an empty cell with a dash.
 
 `src/lib/rankColor.ts` maps a rank onto six steps. `src/lib/rankDot.ts` turns
 that step into a dot diameter. A lower rank number gets a larger dot.
@@ -69,8 +69,8 @@ that step into a dot diameter. A lower rank number gets a larger dot.
 | 71–100 | 5 |
 | 100+ | 6 |
 
-The Position legend shows those six dot sizes. A hatched cell is a missing
-rank. The shampoo drop on 20–21 September is the rust cell.
+The Position legend shows those six dot sizes. An empty cell is a missing
+rank. The shampoo drop on 20–21 September is the marked cell.
 
 A merged rank cell's accessible name is the rank, the dates, and the length
 when the run is longer than a day, for example "Rank 3, 12–15 September, 4
@@ -100,7 +100,7 @@ this visit.
 | Global events / Keywords | Collapses that group. Both start open. |
 | `skin care` | The only keyword with sub-rows. Expanding it shows PPC Sales, Brand Analytics, SQP Market share (with a % suffix), and an Amazon's Choice bar from 10–17 September. |
 | Add → New event, or `E` | Opens the New event drawer. `E` does nothing while focus is in a field. |
-| Add → New keyword | Opens the New keyword drawer: a name and optional labels. A name that is already in the table is refused. The keyword is added at the top with no ranks, so its days are hatched and its average is a dash. |
+| Add → New keyword | Opens the New keyword drawer: a name and optional labels. A name that is already in the table is refused. The keyword is added at the top with no ranks, so its days are empty and its average is a dash. |
 | Add → Remove added | Shows when you have added something. Removes your keywords and events and leaves the seeded table. |
 | Day headers, while the event drawer is open | Drag to set the date range. The drawer shows the range, or "Select on the timeline" before that. |
 | Create | Needs a name and a range. An empty label uses the name. Colors are purple, azure, amber, teal, and rose. The new event is added at the top of the list. |

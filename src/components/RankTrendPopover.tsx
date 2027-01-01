@@ -83,7 +83,7 @@ export function RankTrendPopover({ id, keywordId, name, ranks, days, open, ancho
           ref={panelRef}
           data-rank-trend={keywordId}
           aria-hidden="true"
-          className="pointer-events-none fixed z-50 w-60 rounded-card border border-border-primary bg-bg-primary p-3 text-left shadow-overlay"
+          className="pointer-events-none fixed z-50 w-60 border border-border-primary bg-bg-primary p-3 text-left"
           style={{
             top: placed?.top ?? 0,
             left: placed?.left ?? 0,

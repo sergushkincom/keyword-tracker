@@ -94,7 +94,7 @@ export function TableToolbar({
           <ChevronDown size={16} strokeWidth={iconStroke} className="text-fg-tertiary" />
         </button>
         {positionOpen ? (
-          <div className="absolute top-full left-0 z-40 mt-1 w-full rounded-card border border-border-primary bg-bg-dropdown py-1 shadow-overlay">
+          <div className="absolute top-full left-0 z-40 mt-1 w-full border border-border-primary bg-bg-dropdown py-1">
             {POSITIONS.map((option) => (
               <button
                 key={option}
@@ -143,7 +143,7 @@ export function TableToolbar({
             <ChevronDown size={16} strokeWidth={iconStroke} />
           </button>
           {addOpen ? (
-            <div className="absolute top-full right-0 z-40 mt-1 w-40 rounded-card border border-border-primary bg-bg-dropdown py-1 shadow-overlay">
+            <div className="absolute top-full right-0 z-40 mt-1 w-40 border border-border-primary bg-bg-dropdown py-1">
               <button
                 type="button"
                 className="block w-full px-2 py-1 text-left hover:bg-bg-primary-hover"

@@ -62,7 +62,7 @@ export function SeriesCells({
               ? 'right'
               : null
         const missing = run.value === null
-        const fill = missing ? 'hatch' : 'rank-paper'
+        const fill = missing ? 'rank-empty' : 'rank-plain'
         const drop = collapse !== null
         const { startIso, endIso } = displaySpan(run.startIndex, run.length, displayAxis)
         const label = seriesRunLabel(
@@ -92,19 +92,22 @@ export function SeriesCells({
               <span className="sr-only">{label}</span>
               <div
                 aria-hidden="true"
-                className={cn('rank-face absolute inset-1 rounded-chip', fill, drop && 'rank-drop', animate && 'rise-in')}
+                className={cn('rank-face absolute inset-0', fill, drop && 'rank-drop', animate && 'rise-in')}
               />
               {colorize && run.value !== null ? <RankDots rank={run.value} days={run.length} /> : null}
               <Wash startIndex={run.startIndex} length={run.length} span={span} />
               <div
                 aria-hidden="true"
                 className={cn(
-                  'relative z-[2] flex h-full items-start justify-center pt-px tabular-nums text-fg-primary',
+                  'relative z-[2] flex h-full tabular-nums text-fg-primary',
+                  missing ? 'items-center justify-center' : 'items-start justify-center pt-px',
                   leadNumber && 'justify-start px-2',
                   animate && 'rise-in',
                 )}
               >
-                {body === '' ? null : (
+                {body === '' ? (
+                  missing ? <span className="rank-missing">—</span> : null
+                ) : (
                   <span className="rank-figure">
                     <RollingNumber value={body} from={from} suffix={suffix} />
                   </span>
