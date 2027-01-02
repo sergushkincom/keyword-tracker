@@ -13,7 +13,7 @@ export function TopBar({ theme, onToggleTheme }: TopBarProps) {
       <div className="relative min-w-0 w-full max-w-80 flex-1">
         <Search size={16} strokeWidth={iconStroke} className="pointer-events-none absolute top-2 left-2 text-fg-tertiary" />
         <input className="field w-full min-w-0 pr-14 pl-8" placeholder="Search" aria-label="Search" />
-        <span className="pointer-events-none absolute top-1 right-1 flex h-6 items-center rounded-chip bg-bg-tertiary px-1 text-cell text-fg-tertiary">
+        <span className="pointer-events-none absolute top-1 right-1 flex h-6 items-center rounded-chip bg-bg-tertiary px-1 text-cell text-fg-secondary">
           ⌘K
         </span>
       </div>
