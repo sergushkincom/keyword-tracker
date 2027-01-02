@@ -11,6 +11,7 @@ import { TopBar } from './components/TopBar.tsx'
 import { TrackerTable } from './components/TrackerTable.tsx'
 import { KEYWORDS, type Keyword } from './data/keywords.ts'
 import { createKeyword } from './lib/newKeyword.ts'
+import { csvFileName, downloadCsv, keywordsCsv } from './lib/exportCsv.ts'
 import { filterKeywordsByName } from './lib/keywordFilter.ts'
 import { loadAdditions, saveAdditions } from './lib/savedAdditions.ts'
 import { SEEDED_EVENTS, type EventColor, type TrackerEvent } from './data/events.ts'
@@ -184,6 +185,8 @@ export default function App() {
               query={keywordQuery}
               onQueryChange={setKeywordQuery}
               searchRef={keywordSearchRef}
+              canExport={keywords.length > 0}
+              onExport={() => downloadCsv(keywordsCsv(keywords, displayAxis), csvFileName(displayAxis))}
               tableOnly={tableOnly}
               onToggleTableOnly={() => setTableOnly((current) => !current)}
             />
